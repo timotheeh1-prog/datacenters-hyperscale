@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qualité de la base</title>
+<meta name="claude:search" content="Page du dossier qui évalue la qualité de la base de données d'implantation de centres hyperscale : complétude, fiabilité, traçabilité, fraîcheur, exactitude, requêtes satisfaites, temps d'exécution des collecteurs, banc d'essai du géocodage et temps de réponse des vues et des pages. Indicateurs définis, puis mesurés sur deux lieux.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="dossier.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="tete">
+  <nav class="nav" aria-label="Pages du dossier">
+    <a href="base_decision_datacenter.html">La base de données</a>
+    <a href="criteres.html">Les critères</a>
+    <a href="vues.html">Les vues</a>
+    <a href="code.html">Le code</a>
+    <a href="qualite.html" aria-current="page">La qualité</a>
+  </nav>
+  <span class="surtitre">Projet data centers · évaluation</span>
+  <h1>La qualité de la base, mesurée</h1>
+  <p class="lede">Une base d'aide à la décision vaut ce que valent ses données et la façon dont elle les obtient. Les indicateurs ci-dessous sont définis une fois, calculés par la base elle-même (vues <code>v_qualite_lieu</code> et <code>v_qualite_etape</code>) ou par le script <code>mesurer_qualite.py</code>, puis mesurés sur les deux lieux de la base, Saint-Vulbas et Fos-sur-Mer.</p>
+  <!--AUTO:qualite_resume--><div class="stats"><div class="stat"><b>86,2 %</b><span>critères remplis (Fos-sur-Mer)</span></div><div class="stat"><b>100 %</b><span>valeurs avec leur preuve</span></div><div class="stat"><b>78,6 %</b><span>requêtes satisfaites</span></div><div class="stat"><b>53,2 s</b><span>collecte publique</span></div><div class="stat"><b>10/12</b><span>lieux bien géocodés</span></div></div><!--/AUTO:qualite_resume-->
+</header>
+
+<section>
+  <h2>1. Les indicateurs</h2>
+  <p>Huit dimensions. Les cinq premières décrivent les <strong>données</strong> d'une fiche ; les trois dernières, le <strong>fonctionnement</strong> du site qui les produit.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Dimension</th><th>Indicateur</th><th>Calcul</th><th>Mesuré par</th></tr></thead>
+    <tbody>
+    <tr><td>Complétude</td><td>Critères remplis</td><td>(renseignés + à vérifier) ÷ 29</td><td class="mono">v_qualite_lieu</td></tr>
+    <tr><td>Fiabilité</td><td>Critères fiables ; confiance moyenne</td><td>renseignés (confiance ≥ 0,5) ÷ 29 ; moyenne des confiances affichées</td><td class="mono">v_qualite_lieu</td></tr>
+    <tr><td>Traçabilité</td><td>Valeurs reliées à leur preuve</td><td>valeurs avec une collecte (ou comptées sur des événements sourcés) ÷ valeurs affichées</td><td class="mono">v_qualite_lieu</td></tr>
+    <tr><td>Fraîcheur</td><td>Année moyenne des données</td><td>moyenne du millésime des valeurs affichées</td><td class="mono">v_qualite_lieu</td></tr>
+    <tr><td>Exactitude</td><td>Valeurs justes parmi les valeurs relues</td><td>relues « juste » ÷ relues</td><td class="mono">v_qualite_lieu</td></tr>
+    <tr><td>Disponibilité</td><td>Collecteurs réussis ; requêtes satisfaites</td><td>étapes « ok » ÷ étapes ; requêtes abouties ÷ requêtes envoyées</td><td class="mono">v_qualite_lieu, v_qualite_etape</td></tr>
+    <tr><td>Rapidité</td><td>Temps d'exécution</td><td>durée de chaque collecteur et de la collecte entière ; temps de réponse des vues et des pages</td><td class="mono">execution_collecteur, mesurer_qualite.py</td></tr>
+    <tr><td>Demandes satisfaites</td><td>Lieux bien géocodés</td><td>saisies pour lesquelles l'IGN renvoie la bonne commune (ou rien, quand la saisie ne désigne aucun lieu) ÷ saisies</td><td class="mono">mesurer_qualite.py</td></tr>
+    </tbody></table></div>
+  <p class="note">Une <strong>requête satisfaite</strong> est une requête HTTP qui a reçu une réponse lisible. Une requête qui échoue puis réussit à la deuxième tentative compte pour deux requêtes envoyées et une satisfaite. Une réponse prise dans le cache de 24 h n'envoie aucune requête : elle est comptée à part.</p>
+</section>
+
+<section>
+  <h2>2. Les résultats par lieu</h2>
+  <p>Mesure faite après une collecte publique complète des deux lieux. Saint-Vulbas n'a que les sources publiques ; Fos-sur-Mer a aussi la recherche web importée.</p>
+  <!--AUTO:qualite_lieux--><div class="scroll"><table><thead><tr><th>Dimension</th><th>Indicateur</th><th class="num">Saint-Vulbas</th><th class="num">Fos-sur-Mer</th></tr></thead><tbody><tr><td>Complétude</td><td>Critères remplis (renseignés + à vérifier)</td><td class="num">48,3 %</td><td class="num">86,2 %</td></tr><tr><td>Complétude</td><td>Critères renseignés avec une confiance ≥ 0,5</td><td class="num">44,8 %</td><td class="num">55,2 %</td></tr><tr><td>Fiabilité</td><td>Confiance moyenne des valeurs affichées</td><td class="num">0,84</td><td class="num">0,65</td></tr><tr><td>Traçabilité</td><td>Valeurs reliées à leur preuve</td><td class="num">100 %</td><td class="num">100 %</td></tr><tr><td>Fraîcheur</td><td>Année moyenne des données</td><td class="num">2 025,8</td><td class="num">2 025,6</td></tr><tr><td>Exactitude</td><td>Valeurs relues par un humain</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Disponibilité</td><td>Collecteurs réussis</td><td class="num">83,3 %</td><td class="num">83,3 %</td></tr><tr><td>Disponibilité</td><td>Requêtes satisfaites / requêtes envoyées</td><td class="num">82,4 %</td><td class="num">78,6 %</td></tr><tr><td>Disponibilité</td><td>Réponses servies par le cache</td><td class="num">0</td><td class="num">5</td></tr><tr><td>Rapidité</td><td>Durée de la collecte publique</td><td class="num">76,5 s</td><td class="num">53,2 s</td></tr><tr><td></td><td class="note">Détail des requêtes</td><td class="num note">14 sur 17</td><td class="num note">11 sur 14</td></tr></tbody></table></div><!--/AUTO:qualite_lieux-->
+  <div class="grid2">
+    <div class="box"><h3>Ce que montrent les chiffres</h3>
+      <ul>
+        <li>La recherche web fait passer la complétude d'environ la moitié des critères à près de neuf sur dix, mais elle apporte surtout des valeurs « à vérifier » : la part des critères fiables monte bien moins.</li>
+        <li>Toutes les valeurs affichées sont reliées à leur preuve : c'est garanti par la structure de la base, et la mesure le confirme.</li>
+        <li>Aucune valeur n'a encore été relue : l'exactitude n'est pas mesurée. C'est la prochaine mesure à faire.</li>
+      </ul></div>
+    <div class="box"><h3>Mesurer l'exactitude</h3>
+      <p>Il suffit qu'une personne relise des valeurs et note son verdict. Par exemple, pour la zone sismique de Fos-sur-Mer, vérifiée sur Géorisques :</p>
+<pre class="sql">UPDATE mesure
+SET verifie_par = 'Timothée', verifie_le = CURRENT_TIMESTAMP,
+    verifie_resultat = 'juste'
+WHERE lieu_id = 2 AND critere_code = 'F5_sismicite'
+  AND retenue;</pre>
+      <p class="note">La vue <code>v_qualite_lieu</code> compte ensuite les valeurs relues et justes.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Les collecteurs : réussite, requêtes et temps</h2>
+  <p>Chaque exécution d'un collecteur laisse une ligne dans <code>execution_collecteur</code>. La vue <code>v_qualite_etape</code> les résume, toutes collectes confondues. Les barres donnent la durée moyenne ; en rouge, les collecteurs qui ont échoué au moins une fois.</p>
+  <!--AUTO:qualite_etapes--><div class="barres" role="img" aria-label="Durée moyenne de chaque collecteur"><div class="barre"><span>Postes électriques 225/400 kV (OpenStreetMap)</span><span class="fond"><span class="plein mal" style="width:100.0%"></span></span><span class="v">46,3 s</span></div><div class="barre"><span>Prix des terrains (DVF)</span><span class="fond"><span class="plein" style="width:23.3%"></span></span><span class="v">10,8 s</span></div><div class="barre"><span>Risques naturels (Géorisques)</span><span class="fond"><span class="plein" style="width:6.4%"></span></span><span class="v">3 s</span></div><div class="barre"><span>Intensité carbone (RTE éCO2mix)</span><span class="fond"><span class="plein" style="width:2.4%"></span></span><span class="v">1,1 s</span></div><div class="barre"><span>IXP, réseaux et centres voisins (PeeringDB)</span><span class="fond"><span class="plein" style="width:2.1%"></span></span><span class="v">1 s</span></div><div class="barre"><span>Latence vers une grande ville (INSEE)</span><span class="fond"><span class="plein" style="width:1.9%"></span></span><span class="v">0,9 s</span></div><div class="barre"><span>Câbles sous-marins (TeleGeography)</span><span class="fond"><span class="plein" style="width:1.1%"></span></span><span class="v">0,5 s</span></div><div class="barre"><span>Zonage du PLU (Géoportail de l&#x27;urbanisme)</span><span class="fond"><span class="plein" style="width:1.0%"></span></span><span class="v">0,4 s</span></div><div class="barre"><span>Friches (Cartofriches)</span><span class="fond"><span class="plein" style="width:1.0%"></span></span><span class="v">0,4 s</span></div><div class="barre"><span>Réseaux de chaleur (France Chaleur Urbaine)</span><span class="fond"><span class="plein" style="width:1.0%"></span></span><span class="v">0,2 s</span></div><div class="barre"><span>Refroidissement gratuit (Open-Meteo ERA5)</span><span class="fond"><span class="plein" style="width:1.0%"></span></span><span class="v">0,2 s</span></div><div class="barre"><span>Sites Seveso (Géorisques)</span><span class="fond"><span class="plein" style="width:1.0%"></span></span><span class="v">0,1 s</span></div></div><div class="scroll"><table><thead><tr><th>Collecteur</th><th class="num">Exécutions</th><th class="num">Réussite</th><th class="num">Requêtes satisfaites</th><th class="num">Cache</th><th class="num">Durée moyenne</th><th class="num">Durée max.</th></tr></thead><tbody><tr><td>Postes électriques 225/400 kV (OpenStreetMap)</td><td class="num">2</td><td class="num">0 %</td><td class="num">0 / 6</td><td class="num">0</td><td class="num">46 278 ms</td><td class="num">60 986 ms</td></tr><tr><td>Prix des terrains (DVF)</td><td class="num">2</td><td class="num">100 %</td><td class="num">4 / 4</td><td class="num">0</td><td class="num">10 779 ms</td><td class="num">18 918 ms</td></tr><tr><td>Risques naturels (Géorisques)</td><td class="num">2</td><td class="num">100 %</td><td class="num">6 / 6</td><td class="num">0</td><td class="num">2 971 ms</td><td class="num">4 306 ms</td></tr><tr><td>Intensité carbone (RTE éCO2mix)</td><td class="num">2</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">1</td><td class="num">1 113 ms</td><td class="num">2 209 ms</td></tr><tr><td>IXP, réseaux et centres voisins (PeeringDB)</td><td class="num">2</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">2</td><td class="num">965 ms</td><td class="num">1 900 ms</td></tr><tr><td>Latence vers une grande ville (INSEE)</td><td class="num">2</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">1</td><td class="num">886 ms</td><td class="num">1 757 ms</td></tr><tr><td>Câbles sous-marins (TeleGeography)</td><td class="num">2</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">1</td><td class="num">497 ms</td><td class="num">980 ms</td></tr><tr><td>Zonage du PLU (Géoportail de l&#x27;urbanisme)</td><td class="num">2</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0</td><td class="num">429 ms</td><td class="num">475 ms</td></tr><tr><td>Friches (Cartofriches)</td><td class="num">2</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0</td><td class="num">425 ms</td><td class="num">448 ms</td></tr><tr><td>Réseaux de chaleur (France Chaleur Urbaine)</td><td class="num">2</td><td class="num">0 %</td><td class="num">2 / 2</td><td class="num">0</td><td class="num">221 ms</td><td class="num">400 ms</td></tr><tr><td>Refroidissement gratuit (Open-Meteo ERA5)</td><td class="num">2</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0</td><td class="num">213 ms</td><td class="num">336 ms</td></tr><tr><td>Sites Seveso (Géorisques)</td><td class="num">2</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0</td><td class="num">90 ms</td><td class="num">102 ms</td></tr></tbody></table></div><!--/AUTO:qualite_etapes-->
+  <div class="grid2">
+    <div class="box"><h3>Le point faible : OpenStreetMap</h3>
+      <p>Le collecteur des postes électriques (E1) a échoué sur les deux lieux : les trois serveurs Overpass étaient saturés, aucune de ses requêtes n'a abouti, et il est de loin le plus lent, car il attend jusqu'à 30 secondes par serveur. Il pèse à lui seul plus de la moitié de la durée d'une collecte. C'est aussi un critère où la base n'a pas d'autre source automatique.</p></div>
+    <div class="box"><h3>Les autres collecteurs</h3>
+      <p>Les dix autres sources ont répondu à toutes leurs requêtes. DVF est le plus lent des collecteurs qui réussissent, parce qu'il lit plusieurs pages de ventes. Le cache évite de retélécharger les gros fichiers publics (PeeringDB, câbles, communes) d'un lieu à l'autre. France Chaleur Urbaine répond bien, mais sans valeur quand aucun réseau n'est proche : c'est noté « sans valeur », pas « échec ».</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Les demandes des utilisateurs : le géocodage</h2>
+  <p>Tout commence par le texte que tape l'utilisateur. Le script le teste sur douze saisies de formes variées : communes, adresse, quartier, zone d'activités, et deux saisies qui ne désignent aucun lieu. Une demande est satisfaite si l'IGN renvoie la <strong>bonne</strong> commune, ou rien quand il n'y a pas de lieu.</p>
+  <!--AUTO:qualite_geocodage--><div class="scroll"><table><thead><tr><th>Saisie</th><th>Commune attendue</th><th>Commune trouvée</th><th class="num">Score IGN</th><th>Réponse</th><th>Alerte du site</th><th class="num">Durée</th></tr></thead><tbody><tr><td>Fos-sur-Mer</td><td>Fos-sur-Mer</td><td>Fos-sur-Mer</td><td class="num">0,95</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">578 ms</td></tr><tr><td>Saint-Vulbas</td><td>Saint-Vulbas</td><td>Saint-Vulbas</td><td class="num">0,94</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">507 ms</td></tr><tr><td>Marcoussis</td><td>Marcoussis</td><td>Marcoussis</td><td class="num">0,95</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">304 ms</td></tr><tr><td>Wissous</td><td>Wissous</td><td>Wissous</td><td class="num">0,94</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">568 ms</td></tr><tr><td>Les Pennes-Mirabeau</td><td>Les Pennes-Mirabeau</td><td>Les Pennes-Mirabeau</td><td class="num">0,95</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">75 ms</td></tr><tr><td>Bouc-Bel-Air</td><td>Bouc-Bel-Air</td><td>Bouc-Bel-Air</td><td class="num">0,95</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">564 ms</td></tr><tr><td>12 rue de l&#x27;Industrie 59000 Lille</td><td>Lille</td><td>Lille</td><td class="num">0,57</td><td><span class="pill p-go">juste</span></td><td><span class="pill p-warn">signalé incertain</span></td><td class="num">192 ms</td></tr><tr><td>Lyon Gerland</td><td>Lyon 7e Arrondissement</td><td>Lyon 7e Arrondissement</td><td class="num">0,5</td><td><span class="pill p-go">juste</span></td><td><span class="pill p-warn">signalé incertain</span></td><td class="num">607 ms</td></tr><tr><td>zone industrielle de Dunkerque</td><td>Dunkerque</td><td>Rion-des-Landes</td><td class="num">0,52</td><td><span class="pill p-nogo">fausse</span></td><td><span class="pill p-warn">signalé incertain</span></td><td class="num">413 ms</td></tr><tr><td>Paris La Défense</td><td>Puteaux, Courbevoie, La Garenne-Colombes</td><td>Paris 18e Arrondissement</td><td class="num">0,49</td><td><span class="pill p-nogo">fausse</span></td><td><span class="pill p-warn">signalé incertain</span></td><td class="num">79 ms</td></tr><tr><td>qsdfghjklm</td><td>aucun lieu</td><td>—</td><td class="num">—</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">58 ms</td></tr><tr><td><span class=note>(saisie vide)</span></td><td>aucun lieu</td><td>—</td><td class="num">—</td><td><span class="pill p-go">juste</span></td><td></td><td class="num">0 ms</td></tr></tbody></table></div><!--/AUTO:qualite_geocodage-->
+  <div class="box"><h3>Ce que le banc d'essai a appris</h3>
+    <p>Trouver un lieu ne suffit pas : « zone industrielle de Dunkerque » a été placée à Rion-des-Landes, et « Paris La Défense » dans le 18e arrondissement de Paris. Ces deux erreurs avaient un score inférieur à 0,6, alors que toutes les communes saisies seules obtiennent plus de 0,9. Le site signale donc désormais, dans le journal de la fiche, tout géocodage sous 0,6 : l'utilisateur vérifie la commune avant de lire la suite. Le seuil attrape les deux erreurs, au prix de deux fausses alertes sur des saisies justes.</p></div>
+</section>
+
+<section>
+  <h2>5. Les temps de réponse</h2>
+  <p>Temps médian de chaque vue et des pages principales, mesurés en répétant chaque appel. Les vues répondent en une à deux millisecondes ; une page de fiche, qui lit plusieurs vues et tables, en une quinzaine.</p>
+  <!--AUTO:qualite_temps--><div class="scroll"><table><thead><tr><th>Requête ou page</th><th class="num">Médiane</th><th class="num">Maximum</th><th class="num">Répétitions</th></tr></thead><tbody><tr><td class="mono">Vue v_fiche_lieu</td><td class="num">1,81 ms</td><td class="num">2,33 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_etat_collecte</td><td class="num">1,27 ms</td><td class="num">2,39 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_acceptabilite</td><td class="num">1,09 ms</td><td class="num">2,08 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_motifs_acceptabilite</td><td class="num">1,09 ms</td><td class="num">2,89 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_taxonomie</td><td class="num">1,33 ms</td><td class="num">4,42 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_qualite_lieu</td><td class="num">1,7 ms</td><td class="num">2,46 ms</td><td class="num">20</td></tr><tr><td class="mono">Vue v_qualite_etape</td><td class="num">1,14 ms</td><td class="num">4,5 ms</td><td class="num">20</td></tr><tr><td class="mono">Page accueil /</td><td class="num">2,01 ms</td><td class="num">2,65 ms</td><td class="num">10</td></tr><tr><td class="mono">Page fiche /lieux/2</td><td class="num">16,14 ms</td><td class="num">18,58 ms</td><td class="num">10</td></tr><tr><td class="mono">Page export JSON /lieux/2/export.json</td><td class="num">15,1 ms</td><td class="num">17,6 ms</td><td class="num">10</td></tr><tr><td class="mono">Page export CSV /lieux/2/export.csv</td><td class="num">15,1 ms</td><td class="num">20,23 ms</td><td class="num">10</td></tr></tbody></table></div><p class="note">Taille de la base : 204 Ko pour 2 lieux. Mesures du 2026-12-10.</p><!--/AUTO:qualite_temps-->
+  <p class="note">Ces temps sont ceux d'une base de deux lieux sur un ordinateur portable. La vue de la fiche croise tous les lieux avec tous les critères : son temps grandira avec le nombre de lieux, ce qu'il faudra remesurer si la base en compte des centaines.</p>
+</section>
+
+<section>
+  <h2>6. Refaire les mesures</h2>
+  <p>Depuis le dossier <code>site</code>, le script relance au besoin la collecte publique de chaque lieu, puis calcule tous les indicateurs et les enregistre dans <code>donnees/qualite_&lt;date&gt;.json</code>. Le générateur du dossier relit ce fichier pour mettre ces pages à jour.</p>
+<pre class="sql">.\.venv\Scripts\python.exe mesurer_qualite.py --collecter
+cd ..
+.\site\.venv\Scripts\python.exe outils\generer_dossier.py</pre>
+  <div class="box"><h3>Ce qui n'est pas encore mesuré</h3>
+    <ul>
+      <li><strong>L'exactitude</strong> : aucune valeur n'a été relue.</li>
+      <li><strong>L'agent IA</strong> : il n'a jamais tourné, faute de clé API ; sa durée, son coût et son taux de réussite seront tracés dans la même table dès son premier lancement.</li>
+      <li><strong>La stabilité dans le temps</strong> : il faudrait relancer la collecte à plusieurs jours d'intervalle et comparer les valeurs obtenues.</li>
+    </ul></div>
+</section>
+
+</div>
+</body>
+</html>

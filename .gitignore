@@ -1,0 +1,16 @@
+# Secret : la clé API personnelle ne doit jamais être envoyée.
+# Chacun copie site/cle_api.exemple.txt en site/cle_api.txt et y colle sa propre clé.
+site/cle_api.txt
+.env
+
+# Environnement Python : lourd, propre à chaque ordinateur ; lancer.bat le recrée.
+site/.venv/
+__pycache__/
+*.pyc
+
+# Fichiers temporaires de la collecte et sauvegardes de la base.
+site/donnees/cache/
+site/donnees/datacenters.v*.sqlite
+
+# Archives (anciennes copies du projet).
+*.zip

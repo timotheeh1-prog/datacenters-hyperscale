@@ -1,0 +1,102 @@
+erDiagram
+  TAXON ||--o{ TAXON : "contient"
+  TAXON ||--o{ CRITERE : "classe"
+  CRITERE ||--o{ CRITERE_SOURCE : "est mesure par"
+  SOURCE ||--o{ CRITERE_SOURCE : "fournit"
+  CRITERE ||--o{ CRITERE_RELATION : "redondance"
+  LIEU ||--o{ COLLECTE : "appels"
+  SOURCE ||--o{ COLLECTE : ""
+  LIEU ||--o{ MESURE : "valeurs"
+  CRITERE ||--o{ MESURE : ""
+  SOURCE ||--o{ MESURE : ""
+  COLLECTE |o--o{ MESURE : "preuve"
+  LIEU ||--o{ PROJET_VOISIN : "autour de"
+  PROJET_VOISIN |o--o{ EVENEMENT_ACCEPTABILITE : "suscite"
+  LIEU ||--o{ EVENEMENT_ACCEPTABILITE : ""
+  EVENEMENT_ACCEPTABILITE ||--o{ EVENEMENT_MOTIF : "invoque"
+  MOTIF ||--o{ EVENEMENT_MOTIF : ""
+  LIEU ||--o{ JOURNAL_COLLECTE : "suivi"
+  LIEU ||--o{ EXECUTION_COLLECTEUR : "trace"
+  SOURCE |o--o{ EXECUTION_COLLECTEUR : ""
+
+  TAXON { text code PK
+    text parent_code FK
+    int niveau
+    text libelle_fr
+    text label_en }
+  CRITERE { text code PK
+    text taxon_code FK
+    text indicateur
+    text unite
+    text maille
+    text libelle_en
+    text question
+    text nature
+    text discrimination
+    text limite }
+  CRITERE_RELATION { text critere_a PK
+    text critere_b PK
+    text type_relation
+    text force
+    text recommandation }
+  SOURCE { text code PK
+    text nom
+    text type_acces
+    numeric fiabilite }
+  CRITERE_SOURCE { text critere_code PK
+    text source_code PK
+    int priorite
+    text methode }
+  LIEU { int id PK
+    text reference
+    text commune_insee
+    numeric latitude
+    numeric longitude
+    text statut }
+  COLLECTE { int id PK
+    int lieu_id FK
+    text source_code FK
+    text url
+    jsonb reponse }
+  MESURE { int id PK
+    int lieu_id FK
+    text critere_code FK
+    numeric valeur
+    text source_code FK
+    int collecte_id FK
+    text methode
+    int millesime
+    numeric confiance
+    bool retenue
+    text verifie_resultat }
+  PROJET_VOISIN { int id PK
+    int lieu_id FK
+    text reference
+    numeric latitude
+    numeric longitude
+    numeric distance_km
+    text statut }
+  EVENEMENT_ACCEPTABILITE { int id PK
+    int lieu_id FK
+    int projet_id FK
+    text type_evenement
+    date date_evenement
+    text position
+    text url }
+  MOTIF { text code PK
+    text libelle }
+  EVENEMENT_MOTIF { int evenement_id PK
+    text motif_code PK }
+  JOURNAL_COLLECTE { int id PK
+    int lieu_id FK
+    text niveau
+    text message }
+  EXECUTION_COLLECTEUR { int id PK
+    int lieu_id FK
+    int passage
+    text etape
+    int duree_ms
+    text statut
+    int nb_tentatives
+    int nb_requetes
+    int nb_cache }

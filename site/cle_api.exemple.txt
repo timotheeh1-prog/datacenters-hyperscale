@@ -1,0 +1,4 @@
+# Collez votre clé API Anthropic sur la ligne vide sous ces commentaires, puis enregistrez (Ctrl+S).
+# Elle commence par sk-ant-  Exemple de forme : sk-ant-api03-xxxxxxxx...
+# Ne partagez jamais ce fichier (ni par mail, ni sur GitHub, ni dans le dossier envoyé au groupe).
+

@@ -1,0 +1,36 @@
+sequenceDiagram
+  actor U as Utilisateur
+  participant A as app.py
+  participant C as collecteurs.py
+  participant API as API publiques
+  participant I as agent_ia.py
+  participant D as db.py et SQLite
+  U->>A: POST /lieux (texte saisi)
+  A->>C: geocoder(texte)
+  C-->>A: commune, INSEE, coordonnées
+  A->>D: INSERT lieu (statut en_collecte)
+  A-->>U: redirection vers /lieux/2
+  Note over A: fil d'arrière-plan _collecter
+  A->>D: nouveau_passage(lieu)
+  D-->>A: numéro de passage
+  A->>C: collecter_sources_officielles(lieu, passage)
+  loop 12 collecteurs
+    C->>API: requête HTTP (jusqu'à 3 tentatives)
+    API-->>C: réponse JSON
+    C->>D: enregistrer_collecte (preuve)
+    C->>D: enregistrer_mesure (valeur, confiance)
+    C->>D: enregistrer_execution (durée, requêtes)
+  end
+  C-->>A: fin des sources publiques
+  alt une clé API est présente
+    A->>I: rechercher(lieu)
+    I-->>A: valeurs, projets, événements rangés
+    A->>D: enregistrer_execution (Agent IA)
+  else pas de clé
+    A->>D: journal « agent IA non lancé »
+  end
+  A->>D: UPDATE lieu (collecte_terminee)
+  U->>A: GET /lieux/2 (rechargement toutes les 4 s)
+  A->>D: export_lieu (vues et tables)
+  D-->>A: fiche, qualité, journal
+  A-->>U: page HTML, puis exports

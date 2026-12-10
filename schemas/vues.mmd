@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph Tables
+    L[lieu]
+    TX[taxon + critere]
+    M[mesure]
+    S[source + critere_source]
+    CO[collecte]
+    P[projet_voisin]
+    E[evenement_acceptabilite]
+    EM[evenement_motif + motif]
+    X[execution_collecteur]
+  end
+  L --> F(v_fiche_lieu)
+  TX --> F
+  M --> F
+  S --> F
+  CO --> F
+  F --> ET(v_etat_collecte)
+  L --> A(v_acceptabilite)
+  P --> A
+  E --> A
+  E --> MO(v_motifs_acceptabilite)
+  EM --> MO
+  TX --> T(v_taxonomie)
+  S --> R(v_redondance_source)
+  ET --> Q(v_qualite_lieu)
+  M --> Q
+  X --> Q
+  X --> QE(v_qualite_etape)
+  A -. "T5 à T8 recopiés" .-> M

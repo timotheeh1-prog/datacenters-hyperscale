@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-10T09:42:36",
+  "qualite_lieux": [
+    {
+      "lieu_id": 1,
+      "reference": "01390-1",
+      "nb_criteres": 29,
+      "nb_renseignes": 13,
+      "nb_a_verifier": 1,
+      "nb_manquants": 15,
+      "taux_remplissage_pct": 48.3,
+      "taux_fiable_pct": 44.8,
+      "confiance_moyenne": 0.84,
+      "part_tracable_pct": 100.0,
+      "millesime_moyen": 2025.8,
+      "nb_verifiees": 0,
+      "nb_justes": 0,
+      "dernier_passage": 1,
+      "etapes": 12,
+      "etapes_ok": 10,
+      "etapes_sans_valeur": 1,
+      "etapes_echec": 1,
+      "taux_etapes_ok_pct": 83.3,
+      "tentatives": 17,
+      "requetes_satisfaites": 14,
+      "reponses_cache": 0,
+      "taux_requetes_satisfaites_pct": 82.4,
+      "duree_collecte_s": 76.5
+    },
+    {
+      "lieu_id": 2,
+      "reference": "13039-2",
+      "nb_criteres": 29,
+      "nb_renseignes": 16,
+      "nb_a_verifier": 9,
+      "nb_manquants": 4,
+      "taux_remplissage_pct": 86.2,
+      "taux_fiable_pct": 55.2,
+      "confiance_moyenne": 0.65,
+      "part_tracable_pct": 100.0,
+      "millesime_moyen": 2025.6,
+      "nb_verifiees": 0,
+      "nb_justes": 0,
+      "dernier_passage": 1,
+      "etapes": 12,
+      "etapes_ok": 10,
+      "etapes_sans_valeur": 1,
+      "etapes_echec": 1,
+      "taux_etapes_ok_pct": 83.3,
+      "tentatives": 14,
+      "requetes_satisfaites": 11,
+      "reponses_cache": 5,
+      "taux_requetes_satisfaites_pct": 78.6,
+      "duree_collecte_s": 53.2
+    }
+  ],
+  "qualite_etapes": [
+    {
+      "etape": "Câbles sous-marins (TeleGeography)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 1,
+      "requetes_satisfaites": 1,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 1,
+      "duree_moyenne_ms": 497.0,
+      "duree_max_ms": 980
+    },
+    {
+      "etape": "Friches (Cartofriches)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 425.0,
+      "duree_max_ms": 448
+    },
+    {
+      "etape": "IXP, réseaux et centres voisins (PeeringDB)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 2,
+      "duree_moyenne_ms": 965.0,
+      "duree_max_ms": 1900
+    },
+    {
+      "etape": "Intensité carbone (RTE éCO2mix)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 1,
+      "requetes_satisfaites": 1,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 1,
+      "duree_moyenne_ms": 1113.0,
+      "duree_max_ms": 2209
+    },
+    {
+      "etape": "Latence vers une grande ville (INSEE)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 1,
+      "requetes_satisfaites": 1,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 1,
+      "duree_moyenne_ms": 886.0,
+      "duree_max_ms": 1757
+    },
+    {
+      "etape": "Postes électriques 225/400 kV (OpenStreetMap)",
+      "executions": 2,
+      "nb_ok": 0,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 2,
+      "taux_ok_pct": 0.0,
+      "tentatives": 6,
+      "requetes_satisfaites": 0,
+      "taux_requetes_satisfaites_pct": 0.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 46278.0,
+      "duree_max_ms": 60986
+    },
+    {
+      "etape": "Prix des terrains (DVF)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 4,
+      "requetes_satisfaites": 4,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 10779.0,
+      "duree_max_ms": 18918
+    },
+    {
+      "etape": "Refroidissement gratuit (Open-Meteo ERA5)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 213.0,
+      "duree_max_ms": 336
+    },
+    {
+      "etape": "Risques naturels (Géorisques)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 6,
+      "requetes_satisfaites": 6,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 2971.0,
+      "duree_max_ms": 4306
+    },
+    {
+      "etape": "Réseaux de chaleur (France Chaleur Urbaine)",
+      "executions": 2,
+      "nb_ok": 0,
+      "nb_sans_valeur": 2,
+      "nb_echecs": 0,
+      "taux_ok_pct": 0.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 221.0,
+      "duree_max_ms": 400
+    },
+    {
+      "etape": "Sites Seveso (Géorisques)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 90.0,
+      "duree_max_ms": 102
+    },
+    {
+      "etape": "Zonage du PLU (Géoportail de l'urbanisme)",
+      "executions": 2,
+      "nb_ok": 2,
+      "nb_sans_valeur": 0,
+      "nb_echecs": 0,
+      "taux_ok_pct": 100.0,
+      "tentatives": 2,
+      "requetes_satisfaites": 2,
+      "taux_requetes_satisfaites_pct": 100.0,
+      "reponses_cache": 0,
+      "duree_moyenne_ms": 429.0,
+      "duree_max_ms": 475
+    }
+  ],
+  "geocodage": {
+    "demandes": 12,
+    "satisfaites": 10,
+    "taux_pct": 83.3,
+    "fausses_signalees": 2,
+    "fausses": 2,
+    "duree_mediane_ms": 358.5,
+    "detail": [
+      {
+        "saisie": "Fos-sur-Mer",
+        "attendu": [
+          "Fos-sur-Mer"
+        ],
+        "commune": "Fos-sur-Mer",
+        "score": 0.95,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 578,
+        "erreur": null
+      },
+      {
+        "saisie": "Saint-Vulbas",
+        "attendu": [
+          "Saint-Vulbas"
+        ],
+        "commune": "Saint-Vulbas",
+        "score": 0.94,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 507,
+        "erreur": null
+      },
+      {
+        "saisie": "Marcoussis",
+        "attendu": [
+          "Marcoussis"
+        ],
+        "commune": "Marcoussis",
+        "score": 0.95,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 304,
+        "erreur": null
+      },
+      {
+        "saisie": "Wissous",
+        "attendu": [
+          "Wissous"
+        ],
+        "commune": "Wissous",
+        "score": 0.94,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 568,
+        "erreur": null
+      },
+      {
+        "saisie": "Les Pennes-Mirabeau",
+        "attendu": [
+          "Les Pennes-Mirabeau"
+        ],
+        "commune": "Les Pennes-Mirabeau",
+        "score": 0.95,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 75,
+        "erreur": null
+      },
+      {
+        "saisie": "Bouc-Bel-Air",
+        "attendu": [
+          "Bouc-Bel-Air"
+        ],
+        "commune": "Bouc-Bel-Air",
+        "score": 0.95,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 564,
+        "erreur": null
+      },
+      {
+        "saisie": "12 rue de l'Industrie 59000 Lille",
+        "attendu": [
+          "Lille"
+        ],
+        "commune": "Lille",
+        "score": 0.57,
+        "satisfaite": true,
+        "signalee_incertaine": true,
+        "duree_ms": 192,
+        "erreur": null
+      },
+      {
+        "saisie": "Lyon Gerland",
+        "attendu": [
+          "Lyon 7e Arrondissement"
+        ],
+        "commune": "Lyon 7e Arrondissement",
+        "score": 0.5,
+        "satisfaite": true,
+        "signalee_incertaine": true,
+        "duree_ms": 607,
+        "erreur": null
+      },
+      {
+        "saisie": "zone industrielle de Dunkerque",
+        "attendu": [
+          "Dunkerque"
+        ],
+        "commune": "Rion-des-Landes",
+        "score": 0.52,
+        "satisfaite": false,
+        "signalee_incertaine": true,
+        "duree_ms": 413,
+        "erreur": null
+      },
+      {
+        "saisie": "Paris La Défense",
+        "attendu": [
+          "Puteaux",
+          "Courbevoie",
+          "La Garenne-Colombes"
+        ],
+        "commune": "Paris 18e Arrondissement",
+        "score": 0.49,
+        "satisfaite": false,
+        "signalee_incertaine": true,
+        "duree_ms": 79,
+        "erreur": null
+      },
+      {
+        "saisie": "qsdfghjklm",
+        "attendu": null,
+        "commune": null,
+        "score": null,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 58,
+        "erreur": null
+      },
+      {
+        "saisie": "",
+        "attendu": null,
+        "commune": null,
+        "score": null,
+        "satisfaite": true,
+        "signalee_incertaine": false,
+        "duree_ms": 0,
+        "erreur": null
+      }
+    ]
+  },
+  "temps_base": {
+    "v_fiche_lieu": {
+      "mediane_ms": 1.81,
+      "max_ms": 2.33,
+      "repetitions": 20
+    },
+    "v_etat_collecte": {
+      "mediane_ms": 1.27,
+      "max_ms": 2.39,
+      "repetitions": 20
+    },
+    "v_acceptabilite": {
+      "mediane_ms": 1.09,
+      "max_ms": 2.08,
+      "repetitions": 20
+    },
+    "v_motifs_acceptabilite": {
+      "mediane_ms": 1.09,
+      "max_ms": 2.89,
+      "repetitions": 20
+    },
+    "v_taxonomie": {
+      "mediane_ms": 1.33,
+      "max_ms": 4.42,
+      "repetitions": 20
+    },
+    "v_qualite_lieu": {
+      "mediane_ms": 1.7,
+      "max_ms": 2.46,
+      "repetitions": 20
+    },
+    "v_qualite_etape": {
+      "mediane_ms": 1.14,
+      "max_ms": 4.5,
+      "repetitions": 20
+    }
+  },
+  "temps_pages": {
+    "accueil /": {
+      "mediane_ms": 2.01,
+      "max_ms": 2.65,
+      "repetitions": 10
+    },
+    "fiche /lieux/2": {
+      "mediane_ms": 16.14,
+      "max_ms": 18.58,
+      "repetitions": 10
+    },
+    "export JSON /lieux/2/export.json": {
+      "mediane_ms": 15.1,
+      "max_ms": 17.6,
+      "repetitions": 10
+    },
+    "export CSV /lieux/2/export.csv": {
+      "mediane_ms": 15.1,
+      "max_ms": 20.23,
+      "repetitions": 10
+    }
+  },
+  "taille_base_ko": 204
+}

@@ -1,0 +1,43 @@
+flowchart LR
+  subgraph PWR[Énergie]
+    E1[E1 distance au poste]
+    E2[E2 puissance disponible]
+    E3[E3 délai]
+  end
+  subgraph NET[Connectivité]
+    C1[C1 distance à l'IXP]
+    C2[C2 réseaux présents]
+    C5[C5 latence]
+  end
+  subgraph LND[Foncier]
+    F1[F1 surface de friche]
+    F3[F3 zonage]
+  end
+  subgraph ENV[Environnement]
+    F7[F7 heures de froid]
+    F8[F8 sécheresse]
+  end
+  subgraph ECO[Écosystème]
+    T3[T3 centres existants]
+  end
+  subgraph GOV[Gouvernance]
+    T9[T9 position des élus]
+    T10[T10 règle locale]
+    T5[T5 projets contestés]
+    T6[T6 projets bloqués]
+    T7[T7 recours]
+    T8[T8 avis défavorables]
+    T11[T11 tonalité presse]
+  end
+  E1 -- "indicateur indirect" --> E2
+  E2 -- "conditionne" --> E3
+  C1 -- "mêmes données" --> C2
+  C2 -- "corrélés, même source" --> T3
+  C1 -- "corrélés" --> C5
+  T7 -- "inclus dans" --> T5
+  T6 -- "mêmes projets" --> T5
+  T7 -- "mêmes événements" --> T8
+  T9 -- "corrélés" --> T10
+  T11 -- "même source" --> T5
+  F1 -. "à lire ensemble" .- F3
+  F7 -. "à lire ensemble" .- F8

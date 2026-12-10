@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code du site data center</title>
+<meta name="claude:search" content="Page du dossier qui décrit l'architecture du code du site d'implantation de centres hyperscale, écrit en Python avec Flask : vue d'ensemble en couches avec allers et retours, arborescence, parcours d'une demande, fonctionnement détaillé d'un collecteur avec ses mesures, rôle de chaque fichier et état des tests.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="dossier.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="tete">
+  <nav class="nav" aria-label="Pages du dossier">
+    <a href="base_decision_datacenter.html">La base de données</a>
+    <a href="criteres.html">Les critères</a>
+    <a href="vues.html">Les vues</a>
+    <a href="code.html" aria-current="page">Le code</a>
+    <a href="qualite.html">La qualité</a>
+  </nav>
+  <span class="surtitre">Projet data centers · site web en Python et Flask</span>
+  <h1>La structure du code</h1>
+  <p class="lede">Le site tient en six fichiers Python, trois gabarits HTML et le script SQL du schéma, soit environ 2 300 lignes. Cette page montre comment les parties s'enchaînent, détaille le fonctionnement d'un collecteur, puis décrit chaque fichier.</p>
+</header>
+
+<section>
+  <h2>1. Vue d'ensemble</h2>
+  <p>Trois couches, et une règle : chaque couche n'appelle que celle du dessous, et seule la couche des données lit et écrit dans la base. Chaque échange a deux sens : l'aller (une demande, une écriture) et le retour (la réponse, les données renvoyées).</p>
+  <figure>
+    <div class="dessin"><!--AUTO:architecture--><svg viewBox="0 0 1100 510" role="img" aria-label="Architecture de l'application : l'utilisateur, la présentation, la collecte, les données et les services extérieurs, reliés par 21 étapes numérotées, allers et retours." xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="archi-pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pa" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="archi-pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pr" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+
+  <!-- Couches -->
+  <rect class="g" x="290" y="20" width="530" height="92" rx="8"/>
+  <text class="gl" x="300" y="33">PRÉSENTATION</text>
+  <rect class="g" x="30" y="140" width="790" height="232" rx="8"/>
+  <text class="gl" x="40" y="156">COLLECTE</text>
+  <rect class="g" x="850" y="128" width="230" height="236" rx="8"/>
+  <text class="gl" x="860" y="143">SERVICES EXTÉRIEURS</text>
+  <rect class="g" x="290" y="398" width="790" height="94" rx="8"/>
+  <text class="gl" x="300" y="412">DONNÉES</text>
+
+  <!-- Composants -->
+  <rect class="ext" x="40" y="40" width="190" height="56" rx="6"/>
+  <text class="t" x="135" y="63" text-anchor="middle">Utilisateur</text>
+  <text class="s" x="135" y="80" text-anchor="middle">navigateur web</text>
+
+  <rect class="n" x="300" y="40" width="210" height="56" rx="6"/>
+  <text class="t" x="405" y="63" text-anchor="middle">app.py</text>
+  <text class="s" x="405" y="80" text-anchor="middle">routes Flask, fil d'arrière-plan</text>
+
+  <rect class="n" x="580" y="40" width="210" height="56" rx="6"/>
+  <text class="t" x="685" y="63" text-anchor="middle">templates/</text>
+  <text class="s" x="685" y="80" text-anchor="middle">accueil.html, fiche.html</text>
+
+  <rect class="n" x="340" y="160" width="170" height="72" rx="6"/>
+  <text class="t" x="425" y="184" text-anchor="middle">collecteurs.py</text>
+  <text class="s" x="425" y="201" text-anchor="middle">12 collecteurs</text>
+  <text class="s" x="425" y="217" text-anchor="middle">et le géocodage</text>
+
+  <rect class="n" x="40" y="300" width="190" height="56" rx="6"/>
+  <text class="t" x="135" y="323" text-anchor="middle">importer_recherche.py</text>
+  <text class="s" x="135" y="340" text-anchor="middle">recherche faite à la main</text>
+
+  <rect class="n" x="580" y="300" width="210" height="56" rx="6"/>
+  <text class="t" x="685" y="323" text-anchor="middle">agent_ia.py</text>
+  <text class="s" x="685" y="340" text-anchor="middle">recherche web, rangement</text>
+
+  <rect class="n" x="300" y="420" width="210" height="56" rx="6"/>
+  <text class="t" x="405" y="443" text-anchor="middle">db.py</text>
+  <text class="s" x="405" y="460" text-anchor="middle">seul accès à la base</text>
+
+  <rect class="n" x="580" y="420" width="210" height="56" rx="6"/>
+  <text class="t" x="685" y="443" text-anchor="middle">datacenters.sqlite</text>
+  <text class="s" x="685" y="460" text-anchor="middle">tables et vues</text>
+
+  <rect class="n" x="860" y="420" width="210" height="56" rx="6"/>
+  <text class="t" x="965" y="443" text-anchor="middle">schema_datacenter.sql</text>
+  <text class="s" x="965" y="460" text-anchor="middle">plan de la base</text>
+
+  <rect class="ext" x="860" y="150" width="210" height="44" rx="6"/>
+  <text class="t" x="965" y="177" text-anchor="middle">Géoplateforme IGN</text>
+
+  <rect class="ext" x="860" y="204" width="210" height="44" rx="6"/>
+  <text class="t" x="965" y="222" text-anchor="middle">API publiques</text>
+  <text class="s" x="965" y="238" text-anchor="middle">Géorisques, PeeringDB, DVF…</text>
+
+  <rect class="ext" x="860" y="306" width="210" height="44" rx="6"/>
+  <text class="t" x="965" y="324" text-anchor="middle">API Claude</text>
+  <text class="s" x="965" y="340" text-anchor="middle">recherche et lecture web</text>
+
+  <!-- Allers : demandes et écritures -->
+  <path class="aller" d="M230 60H298" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="264" y="54" text-anchor="middle">1</text>
+  <path class="aller" d="M510 58H578" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="544" y="53" text-anchor="middle">19</text>
+  <path class="aller" d="M400 96V158" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="394" y="132" text-anchor="end">2 · 7</text>
+  <path class="aller" d="M510 168H858" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="690" y="163" text-anchor="middle">3</text>
+  <path class="aller" d="M510 210H858" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="770" y="205" text-anchor="middle">8</text>
+  <path class="aller" d="M440 232V418" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="446" y="290">10</text>
+  <path class="aller" d="M310 96V418" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="304" y="270" text-anchor="end">6 · 17</text>
+  <path class="aller" d="M505 96L625 298" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="618" y="262">11</text>
+  <path class="aller" d="M790 318H858" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="824" y="313" text-anchor="middle">12</text>
+  <path class="aller" d="M230 328H578" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="238" y="322">14 bis</text>
+  <path class="aller" d="M610 356L500 418" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="568" y="382">14</text>
+  <path class="aller" d="M510 440H578" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="544" y="435" text-anchor="middle">15</text>
+  <path class="aller" d="M860 448H792" stroke-dasharray="5 4" marker-end="url(#archi-pa)"/>
+  <text class="lab" x="826" y="442" text-anchor="middle">crée</text>
+
+  <!-- Retours : réponses et données renvoyées -->
+  <path class="retour" d="M300 80H232" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="266" y="93" text-anchor="middle">21</text>
+  <path class="retour" d="M578 80H512" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="544" y="93" text-anchor="middle">20</text>
+  <path class="retour" d="M480 160V98" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="486" y="132">5</text>
+  <path class="retour" d="M858 182H512" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="690" y="196" text-anchor="middle">4</text>
+  <path class="retour" d="M858 224H512" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="770" y="238" text-anchor="middle">9</text>
+  <path class="retour" d="M858 334H792" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="824" y="347" text-anchor="middle">13</text>
+  <path class="retour" d="M578 458H512" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="544" y="471" text-anchor="middle">16</text>
+  <path class="retour" d="M322 420V98" marker-end="url(#archi-pr)"/>
+  <text class="lab r" x="328" y="392">18</text>
+</svg><!--/AUTO:architecture--></div>
+    <div class="legende"><span class="l-aller">aller : demande ou écriture</span><span class="l-retour">retour : réponse ou données renvoyées</span></div>
+    <figcaption>Les numéros suivent l'ordre d'une demande ; la liste des 21 étapes est sur <a href="base_decision_datacenter.html">la page de la base de données</a>, partie 10.</figcaption>
+  </figure>
+  <div class="scroll"><table>
+    <thead><tr><th>Couche</th><th>Fichiers</th><th>Reçoit</th><th>Renvoie</th></tr></thead>
+    <tbody>
+    <tr><td>Présentation</td><td class="mono">app.py, templates/</td><td>Le lieu saisi, les clics sur les exports</td><td>Les pages HTML, les fichiers JSON, CSV, SQLite et SQL</td></tr>
+    <tr><td>Collecte</td><td class="mono">collecteurs.py, agent_ia.py, importer_recherche.py</td><td>Un lieu à documenter</td><td>Des valeurs avec leur preuve et la trace de chaque étape</td></tr>
+    <tr><td>Données</td><td class="mono">db.py, schema_datacenter.sql</td><td>Des écritures et des demandes de lecture</td><td>La fiche d'un lieu, les vues, les indicateurs de qualité</td></tr>
+    <tr><td>Mesure</td><td class="mono">mesurer_qualite.py, outils/generer_dossier.py</td><td>La base remplie</td><td>Le rapport de qualité et les tableaux de ce dossier</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>2. L'arborescence</h2>
+<pre class="sql">ProjetDataCenter_BDD/
+├── schema_datacenter.sql        le schéma de référence (PostgreSQL) : tables, vues, référentiel
+├── base_decision_datacenter.html, criteres.html, vues.html, code.html, qualite.html
+├── dossier.css                  style commun des pages du dossier
+├── schemas/                     schémas du dossier (sources Mermaid, dessins SVG)
+├── outils/generer_dossier.py    remplit les tableaux chiffrés du dossier depuis la base
+└── site/
+    ├── app.py                   le site web : pages, exports, lancement de la collecte
+    ├── db.py                    la base : création, mise à niveau, écriture, confiance, traces, export
+    ├── collecteurs.py           les 12 collecteurs des sources publiques et le géocodage
+    ├── agent_ia.py              l'agent IA : recherche web avec l'API Claude, puis rangement
+    ├── importer_recherche.py    range une recherche faite dans une session Claude
+    ├── mesurer_qualite.py       mesure la qualité de la base et les temps de réponse
+    ├── recherches/              les recherches web faites à la main, avec leurs liens
+    ├── templates/               base.html, accueil.html, fiche.html (Jinja)
+    ├── donnees/
+    │   ├── datacenters.sqlite   la base de données
+    │   ├── qualite_&lt;date&gt;.json  le dernier rapport de qualité
+    │   └── cache/               gros fichiers publics gardés 24 h
+    ├── requirements.txt, lancer.bat, LISEZMOI.md
+    └── cle_api.txt              clé API personnelle : ne jamais la partager</pre>
+  <div class="scroll"><table>
+    <thead><tr><th>Fichier</th><th class="num">Lignes</th><th>Dépend de</th><th>Rôle en une phrase</th></tr></thead>
+    <tbody>
+    <tr><td class="mono">app.py</td><td class="num">204</td><td>agent_ia, collecteurs, db</td><td>Reçoit les demandes du navigateur et lance la collecte en arrière-plan.</td></tr>
+    <tr><td class="mono">db.py</td><td class="num">236</td><td>—</td><td>Seul fichier qui parle à la base ; calcule la confiance et trace les exécutions.</td></tr>
+    <tr><td class="mono">collecteurs.py</td><td class="num">419</td><td>db</td><td>Interroge les API publiques, compte les requêtes et chronomètre chaque collecteur.</td></tr>
+    <tr><td class="mono">agent_ia.py</td><td class="num">293</td><td>collecteurs, db</td><td>Fait chercher Claude sur le web et range ce qu'il renvoie.</td></tr>
+    <tr><td class="mono">importer_recherche.py</td><td class="num">42</td><td>agent_ia, collecteurs, db</td><td>Range un fichier JSON de recherche avec les mêmes règles que l'agent.</td></tr>
+    <tr><td class="mono">mesurer_qualite.py</td><td class="num">125</td><td>collecteurs, db, app</td><td>Calcule les indicateurs de qualité, teste le géocodage et mesure les temps.</td></tr>
+    <tr><td class="mono">schema_datacenter.sql</td><td class="num">801</td><td>—</td><td>Définit les 14 tables, les 8 vues et le référentiel.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>3. Le parcours d'une demande</h2>
+  <p>Que se passe-t-il quand l'utilisateur tape « Fos-sur-Mer » et valide ? Les flèches pleines sont les appels, les flèches pointillées les retours.</p>
+  <figure>
+    <!--AUTO:sequence--><div class="schema"><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-50 -10 1726 1626" style="max-width: 1726px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="schema-sequence"><g><rect class="actor actor-bottom" ry="3" rx="3" name="D" height="65" width="150" stroke="#666" fill="#eaeaea" y="1540" x="1476"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1572.5" x="1551"><tspan dy="0" x="1551">db.py et SQLite</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="I" height="65" width="150" stroke="#666" fill="#eaeaea" y="1540" x="1276"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1572.5" x="1351"><tspan dy="0" x="1351">agent_ia.py</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="API" height="65" width="150" stroke="#666" fill="#eaeaea" y="1540" x="1076"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1572.5" x="1151"><tspan dy="0" x="1151">API publiques</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="1540" x="751"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1572.5" x="826"><tspan dy="0" x="826">collecteurs.py</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="A" height="65" width="150" stroke="#666" fill="#eaeaea" y="1540" x="374"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1572.5" x="449"><tspan dy="0" x="449">app.py</tspan></text></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="1551" y1="5" x1="1551" id="actor5"></line><g id="root-5"><rect class="actor actor-top" ry="3" rx="3" name="D" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="1476"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="1551"><tspan dy="0" x="1551">db.py et SQLite</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="1351" y1="5" x1="1351" id="actor4"></line><g id="root-4"><rect class="actor actor-top" ry="3" rx="3" name="I" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="1276"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="1351"><tspan dy="0" x="1351">agent_ia.py</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="1151" y1="5" x1="1151" id="actor3"></line><g id="root-3"><rect class="actor actor-top" ry="3" rx="3" name="API" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="1076"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="1151"><tspan dy="0" x="1151">API publiques</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="826" y1="5" x1="826" id="actor2"></line><g id="root-2"><rect class="actor actor-top" ry="3" rx="3" name="C" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="751"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="826"><tspan dy="0" x="826">collecteurs.py</tspan></text></g></g><g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="449" y1="5" x1="449" id="actor1"></line><g id="root-1"><rect class="actor actor-top" ry="3" rx="3" name="A" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="374"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="32.5" x="449"><tspan dy="0" x="449">app.py</tspan></text></g></g><style>#schema-sequence{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;fill:#333;}#schema-sequence .error-icon{fill:#552222;}#schema-sequence .error-text{fill:#552222;stroke:#552222;}#schema-sequence .edge-thickness-normal{stroke-width:2px;}#schema-sequence .edge-thickness-thick{stroke-width:3.5px;}#schema-sequence .edge-pattern-solid{stroke-dasharray:0;}#schema-sequence .edge-pattern-dashed{stroke-dasharray:3;}#schema-sequence .edge-pattern-dotted{stroke-dasharray:2;}#schema-sequence .marker{fill:#333333;stroke:#333333;}#schema-sequence .marker.cross{stroke:#333333;}#schema-sequence svg{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;}#schema-sequence .actor{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#schema-sequence text.actor&gt;tspan{fill:black;stroke:none;}#schema-sequence .actor-line{stroke:grey;}#schema-sequence .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#333;}#schema-sequence .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#333;}#schema-sequence #arrowhead path{fill:#333;stroke:#333;}#schema-sequence .sequenceNumber{fill:white;}#schema-sequence #sequencenumber{fill:#333;}#schema-sequence #crosshead path{fill:#333;stroke:#333;}#schema-sequence .messageText{fill:#333;stroke:none;}#schema-sequence .labelBox{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#schema-sequence .labelText,#schema-sequence .labelText&gt;tspan{fill:black;stroke:none;}#schema-sequence .loopText,#schema-sequence .loopText&gt;tspan{fill:black;stroke:none;}#schema-sequence .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);}#schema-sequence .note{stroke:#aaaa33;fill:#fff5ad;}#schema-sequence .noteText,#schema-sequence .noteText&gt;tspan{fill:black;stroke:none;}#schema-sequence .activation0{fill:#f4f4f4;stroke:#666;}#schema-sequence .activation1{fill:#f4f4f4;stroke:#666;}#schema-sequence .activation2{fill:#f4f4f4;stroke:#666;}#schema-sequence .actorPopupMenu{position:absolute;}#schema-sequence .actorPopupMenuPanel{position:absolute;fill:#ECECFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#schema-sequence .actor-man line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#schema-sequence .actor-man circle,#schema-sequence line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;stroke-width:2px;}#schema-sequence :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><g><rect class="note" ry="0" rx="0" height="42" width="211" stroke="#666" fill="#EDF2AE" y="345" x="343.5"></rect><text style="font-size: 16px; font-weight: 400;" dy="1em" class="noteText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="350" x="449"><tspan x="449">fil d'arrière-plan _collecter</tspan></text></g><g><line class="loopLine" y2="559" x2="1562" y1="559" x1="815"></line><line class="loopLine" y2="876" x2="1562" y1="559" x1="1562"></line><line class="loopLine" y2="876" x2="1562" y1="876" x1="815"></line><line class="loopLine" y2="876" x2="815" y1="559" x1="815"></line><polygon class="labelBox" points="815,559 865,559 865,572 856.6,579 815,579"></polygon><text style="font-size: 16px; font-weight: 400;" class="labelText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="572" x="840">loop</text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="577" x="1213.5"><tspan x="1213.5">[12 collecteurs]</tspan></text></g><g><line class="loopLine" y2="940" x2="1562" y1="940" x1="438"></line><line class="loopLine" y2="1250" x2="1562" y1="940" x1="1562"></line><line class="loopLine" y2="1250" x2="1562" y1="1250" x1="438"></line><line class="loopLine" y2="1250" x2="438" y1="940" x1="438"></line><line style="stroke-dasharray: 3, 3;" class="loopLine" y2="1154" x2="1562" y1="1154" x1="438"></line><polygon class="labelBox" points="438,940 488,940 488,953 479.6,960 438,960"></polygon><text style="font-size: 16px; font-weight: 400;" class="labelText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="953" x="463">alt</text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="958" x="1025"><tspan x="1025">[une clé API est présente]</tspan></text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="1172" x="1000">[pas de clé]</text></g><line stroke="#999" stroke-width="0.5px" class="200" y2="1540" x2="75" y1="80" x1="75" id="actor0"></line><g name="U" class="actor-man actor-top"><line y2="45" x2="75" y1="25" x1="75" id="actor-man-torso0"></line><line y2="33" x2="93" y1="33" x1="57" id="actor-man-arms0"></line><line y2="45" x2="75" y1="60" x1="57"></line><line y2="60" x2="91" y1="45" x1="75"></line><circle height="65" width="150" r="15" cy="10" cx="75"></circle><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="67.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="261">POST /lieux (texte saisi)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="119" x2="445" y1="119" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="134" x="636">geocoder(texte)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="173" x2="822" y1="173" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="188" x="639">commune, INSEE, coordonnées</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="227" x2="453" y1="227" x1="825"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="242" x="999">INSERT lieu (statut en_collecte)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="281" x2="1547" y1="281" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="296" x="264">redirection vers /lieux/2</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="335" x2="79" y1="335" x1="448"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="402" x="999">nouveau_passage(lieu)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="441" x2="1547" y1="441" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="456" x="1002">numéro de passage</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="495" x2="453" y1="495" x1="1550"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="510" x="636">collecter_sources_officielles(lieu, passage)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="549" x2="822" y1="549" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="611" x="987">requête HTTP (jusqu'à 3 tentatives)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="650" x2="1147" y1="650" x1="827"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="665" x="990">réponse JSON</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="704" x2="830" y1="704" x1="1150"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="719" x="1187">enregistrer_collecte (preuve)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="758" x2="1547" y1="758" x1="827"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="773" x="1187">enregistrer_mesure (valeur, confiance)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="812" x2="1547" y1="812" x1="827"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="827" x="1187">enregistrer_execution (durée, requêtes)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="866" x2="1547" y1="866" x1="827"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="891" x="639">fin des sources publiques</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="930" x2="453" y1="930" x1="825"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="992" x="899">rechercher(lieu)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1031" x2="1347" y1="1031" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1046" x="902">valeurs, projets, événements rangés</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="1085" x2="453" y1="1085" x1="1350"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1100" x="999">enregistrer_execution (Agent IA)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1139" x2="1547" y1="1139" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1201" x="999">journal « agent IA non lancé »</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1240" x2="1547" y1="1240" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1265" x="999">UPDATE lieu (collecte_terminee)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1304" x2="1547" y1="1304" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1319" x="261">GET /lieux/2 (rechargement toutes les 4 s)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1358" x2="445" y1="1358" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1373" x="999">export_lieu (vues et tables)</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="1412" x2="1547" y1="1412" x1="450"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1427" x="1002">fiche, qualité, journal</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="1466" x2="453" y1="1466" x1="1550"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="1481" x="264">page HTML, puis exports</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="1520" x2="79" y1="1520" x1="448"></line><g name="U" class="actor-man actor-bottom"><line y2="1585" x2="75" y1="1565" x1="75" id="actor-man-torso5"></line><line y2="1573" x2="93" y1="1573" x1="57" id="actor-man-arms5"></line><line y2="1585" x2="75" y1="1600" x1="57"></line><line y2="1600" x2="91" y1="1585" x1="75"></line><circle height="65" width="150" r="15" cy="1550" cx="75"></circle><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor" alignment-baseline="central" dominant-baseline="central" y="1607.5" x="75"><tspan dy="0" x="75">Utilisateur</tspan></text></g></svg></div><!--/AUTO:sequence-->
+    <figcaption>Le site répond tout de suite ; la collecte continue dans un fil d'arrière-plan, et la fiche se recharge toutes les 4 secondes jusqu'à la fin.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>4. Le fonctionnement d'un collecteur</h2>
+  <p>Les douze collecteurs suivent le même modèle. La fonction <code>collecter_sources_officielles</code> les lance l'un après l'autre et, pour chacun, déroule les huit étapes ci-dessous. Une panne n'arrête jamais la collecte : le collecteur suivant démarre quand même.</p>
+  <figure>
+    <div class="dessin"><!--AUTO:collecteur--><svg viewBox="0 0 1100 360" role="img" aria-label="Fonctionnement d'un collecteur : huit étapes, de la remise à zéro des compteurs à la trace de l'exécution, avec le cache, l'API publique et le chemin d'échec." xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="col-pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pa" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="col-pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pr" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="col-pe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pe" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+
+  <!-- Orchestration -->
+  <rect class="n" x="30" y="20" width="300" height="50" rx="6"/>
+  <text class="t" x="180" y="41" text-anchor="middle">collecter_sources_officielles</text>
+  <text class="s" x="180" y="58" text-anchor="middle">lieu, numéro de passage</text>
+  <path class="aller" d="M105 70V128" marker-end="url(#col-pa)"/>
+  <text class="lab" x="112" y="104">pour chacun des 12</text>
+
+  <!-- Les huit étapes -->
+  <rect class="n" x="30" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="105" y="154" text-anchor="middle">1. Compteurs à zéro</text>
+  <text class="s" x="105" y="172" text-anchor="middle">chronomètre lancé</text>
+
+  <rect class="n" x="210" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="285" y="154" text-anchor="middle">2. fonction(Contexte)</text>
+  <text class="s" x="285" y="172" text-anchor="middle">ex. f2_prix_foncier</text>
+
+  <rect class="n" x="390" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="465" y="154" text-anchor="middle">3. _get_json(url)</text>
+  <text class="s" x="465" y="172" text-anchor="middle">cache, sinon requête</text>
+
+  <rect class="n" x="570" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="645" y="154" text-anchor="middle">4. Ranger la preuve</text>
+  <text class="s" x="645" y="172" text-anchor="middle">enregistrer_collecte</text>
+
+  <rect class="n" x="750" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="825" y="154" text-anchor="middle">5. Calcul</text>
+  <text class="s" x="825" y="172" text-anchor="middle">distance, médiane, niveau</text>
+
+  <rect class="n" x="930" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="1005" y="154" text-anchor="middle">6. Ranger la valeur</text>
+  <text class="s" x="1005" y="172" text-anchor="middle">enregistrer_mesure</text>
+
+  <rect class="n" x="930" y="250" width="150" height="60" rx="6"/>
+  <text class="t" x="1005" y="274" text-anchor="middle">7. Tracer l'exécution</text>
+  <text class="s" x="1005" y="292" text-anchor="middle">enregistrer_execution</text>
+
+  <rect class="n" x="750" y="250" width="150" height="60" rx="6"/>
+  <text class="t" x="825" y="274" text-anchor="middle">8. Journal</text>
+  <text class="s" x="825" y="292" text-anchor="middle">ok, sans valeur, échec</text>
+
+  <!-- Sources de la réponse -->
+  <rect class="ext" x="300" y="250" width="130" height="50" rx="6"/>
+  <text class="t" x="365" y="271" text-anchor="middle">Cache disque</text>
+  <text class="s" x="365" y="288" text-anchor="middle">gardé 24 h</text>
+  <rect class="ext" x="460" y="250" width="150" height="50" rx="6"/>
+  <text class="t" x="535" y="271" text-anchor="middle">API publique</text>
+  <text class="s" x="535" y="288" text-anchor="middle">jusqu'à 3 tentatives</text>
+
+  <!-- Enchaînement -->
+  <path class="aller" d="M180 160H208" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M360 160H388" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M540 160H568" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M720 160H748" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M900 160H928" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M1005 190V248" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M930 280H902" marker-end="url(#col-pa)"/>
+
+  <!-- Cache et API : aller et retour -->
+  <path class="aller" d="M415 190L380 248" marker-end="url(#col-pa)"/>
+  <text class="lab" x="380" y="222" text-anchor="end">lit</text>
+  <path class="retour" d="M404 250L436 192" marker-end="url(#col-pr)"/>
+  <text class="lab r" x="428" y="238">données</text>
+  <path class="aller" d="M490 190L520 248" marker-end="url(#col-pa)"/>
+  <text class="lab" x="490" y="226" text-anchor="end">GET</text>
+  <path class="retour" d="M546 248L512 192" marker-end="url(#col-pr)"/>
+  <text class="lab r" x="548" y="222">JSON</text>
+
+  <!-- Échec : trois tentatives sans réponse -->
+  <path class="echec" d="M465 130V110H1094V280H1082" marker-end="url(#col-pe)"/>
+  <text class="lab e" x="780" y="104" text-anchor="middle">3 échecs : exception, statut « échec », étapes 4 à 6 sautées</text>
+
+  <!-- Retour à la boucle -->
+  <path class="aller" d="M825 310V336H105V192" marker-end="url(#col-pa)"/>
+  <text class="lab" x="470" y="330" text-anchor="middle">collecteur suivant (une panne n'arrête pas les autres)</text>
+</svg><!--/AUTO:collecteur--></div>
+    <div class="legende"><span class="l-aller">déroulement normal</span><span class="l-retour">réponse renvoyée</span><span class="l-echec">chemin d'échec</span></div>
+    <figcaption>Les huit étapes d'un collecteur, avec le cache, l'API publique et le chemin d'échec.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div class="box"><h3>Étapes 1 à 3 : obtenir la réponse</h3>
+      <ol>
+        <li>Les compteurs <code>STATS</code> (tentatives, requêtes satisfaites, cache) sont remis à zéro et le chronomètre démarre.</li>
+        <li>La fonction du collecteur reçoit le <code>Contexte</code> du lieu : coordonnées, code INSEE, année.</li>
+        <li><code>_get_json</code> prend la réponse dans le cache si elle a moins de 24 h ; sinon il envoie la requête, et réessaie deux fois, après 2 s puis 4 s, si la connexion est coupée ou si le serveur répond par une erreur 500.</li>
+      </ol></div>
+    <div class="box"><h3>Étapes 4 à 8 : ranger et tracer</h3>
+      <ol start="4">
+        <li><code>enregistrer_collecte</code> garde la partie utile de la réponse : c'est la preuve.</li>
+        <li>Le collecteur calcule la valeur : une distance, une médiane, un niveau de risque…</li>
+        <li><code>enregistrer_mesure</code> calcule la confiance et décide si la valeur devient la valeur affichée.</li>
+        <li><code>enregistrer_execution</code> écrit la durée, les requêtes, le nombre de valeurs et le statut : « ok », « sans valeur » (la source a répondu mais n'avait rien) ou « échec » (la source n'a pas répondu).</li>
+        <li>Le journal de la fiche reçoit une ligne, que l'utilisateur voit en direct.</li>
+      </ol></div>
+  </div>
+  <h3>Les douze collecteurs et leurs mesures</h3>
+  <!--AUTO:collecteurs_table--><div class="scroll"><table><thead><tr><th>Fonction</th><th>Critères</th><th>Source</th><th>Calcul</th><th class="num">Réussite</th><th class="num">Requêtes satisfaites</th><th class="num">Durée moyenne</th></tr></thead><tbody><tr><td class="mono">e1_poste_htb</td><td class="nw">E1</td><td>OpenStreetMap (Overpass), 3 serveurs</td><td>postes 225/400 kV dans 50 km ; distance au plus proche</td><td class="num">0 %</td><td class="num">0 / 6</td><td class="num">46,3 s</td></tr><tr><td class="mono">e5_carbone</td><td class="nw">E5</td><td>RTE éCO2mix (ODRE)</td><td>moyenne du taux de CO₂ sur 12 mois</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">1,1 s</td></tr><tr><td class="mono">connectivite_peeringdb</td><td class="nw">C1, C2, T3</td><td>PeeringDB</td><td>IXP le plus proche ; réseaux et centres à moins de 50 km</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">1 s</td></tr><tr><td class="mono">c4_cable</td><td class="nw">C4</td><td>TeleGeography</td><td>point d&#x27;atterrissement le plus proche</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">0,5 s</td></tr><tr><td class="mono">c5_latence</td><td class="nw">C5</td><td>geo.api.gouv.fr (INSEE)</td><td>ville de plus de 200 000 habitants la plus proche ; 1 ms pour 100 km</td><td class="num">100 %</td><td class="num">1 / 1</td><td class="num">0,9 s</td></tr><tr><td class="mono">f1_friches</td><td class="nw">F1</td><td>Cartofriches (Cerema)</td><td>plus grande friche de la commune</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0,4 s</td></tr><tr><td class="mono">f2_prix_foncier</td><td class="nw">F2</td><td>DVF (Cerema)</td><td>médiane du prix au m² des terrains sur 5 ans</td><td class="num">100 %</td><td class="num">4 / 4</td><td class="num">10,8 s</td></tr><tr><td class="mono">f3_urbanisme</td><td class="nw">F3</td><td>Géoportail de l&#x27;urbanisme</td><td>zone du PLU au point ; règle sur le code de zone</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0,4 s</td></tr><tr><td class="mono">risques_georisques</td><td class="nw">F4, F5, F6</td><td>Géorisques (3 appels)</td><td>inondation, zone sismique, argiles</td><td class="num">100 %</td><td class="num">6 / 6</td><td class="num">3 s</td></tr><tr><td class="mono">t2_seveso</td><td class="nw">T2</td><td>Géorisques (installations classées)</td><td>sites Seveso dans 2 km</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0,1 s</td></tr><tr><td class="mono">f7_free_cooling</td><td class="nw">F7</td><td>Open-Meteo (ERA5)</td><td>heures sous 18 °C sur 12 mois</td><td class="num">100 %</td><td class="num">2 / 2</td><td class="num">0,2 s</td></tr><tr><td class="mono">t1_chaleur</td><td class="nw">T1</td><td>France Chaleur Urbaine</td><td>distance au réseau, à courte portée seulement</td><td class="num">0 %</td><td class="num">2 / 2</td><td class="num">0,2 s</td></tr></tbody></table></div><!--/AUTO:collecteurs_table-->
+  <p class="note">Mesures tirées de la table <code>execution_collecteur</code>, sur les collectes des deux lieux de la base. Le détail est sur <a href="qualite.html">la page de la qualité</a>.</p>
+</section>
+
+<section>
+  <h2>5. Fichier par fichier</h2>
+
+  <div class="box">
+    <h3><code>app.py</code> : le site web (Flask)</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Adresse</th><th>Fonction</th><th>Ce qu'elle fait</th></tr></thead>
+      <tbody>
+      <tr><td class="mono nw">GET /</td><td class="mono">accueil</td><td>Formulaire de saisie et liste des lieux, avec l'état de leur fiche</td></tr>
+      <tr><td class="mono nw">POST /lieux</td><td class="mono">creer_lieu</td><td>Géocode le texte (alerte si le score est sous 0,6), crée le lieu, lance la collecte</td></tr>
+      <tr><td class="mono nw">GET /lieux/&lt;id&gt;</td><td class="mono">fiche</td><td>Affiche la fiche rangée par famille, le journal, les projets et les événements</td></tr>
+      <tr><td class="mono nw">POST /lieux/&lt;id&gt;/relancer</td><td class="mono">relancer</td><td>Efface les valeurs du lieu et recommence la collecte</td></tr>
+      <tr><td class="mono nw">GET /api/lieux/&lt;id&gt;</td><td class="mono">api_lieu</td><td>Tout le lieu en JSON, qualité et exécutions comprises</td></tr>
+      <tr><td class="mono nw">GET /lieux/&lt;id&gt;/export.json</td><td class="mono">export_json</td><td>Le même JSON, en fichier</td></tr>
+      <tr><td class="mono nw">GET /lieux/&lt;id&gt;/export.csv</td><td class="mono">export_csv</td><td>La fiche en CSV, avec la taxonomie, la nature et la distinction de chaque critère</td></tr>
+      <tr><td class="mono nw">GET /base.sqlite</td><td class="mono">base_sqlite</td><td>Copie de la base complète</td></tr>
+      <tr><td class="mono nw">GET /base.sql</td><td class="mono">base_sql</td><td>La base complète en script SQL</td></tr>
+      </tbody></table></div>
+    <p class="note">La collecte tourne dans un fil d'arrière-plan (<code>_collecter</code>) : elle ouvre un nouveau passage, lance les collecteurs, puis l'agent IA s'il y a une clé, en chronométrant aussi l'agent.</p>
+  </div>
+
+  <div class="box">
+    <h3><code>db.py</code> : la base de données</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Fonction</th><th>Ce qu'elle fait</th></tr></thead>
+      <tbody>
+      <tr><td class="mono">initialiser</td><td>Crée la base au premier lancement ; ensuite, compare la version notée dans la base (<code>PRAGMA user_version</code>) à <code>VERSION_SCHEMA</code></td></tr>
+      <tr><td class="mono">_reconstruire</td><td>Si le schéma a changé : recrée la base, recopie les données colonne par colonne, vérifie les clés étrangères, et garde l'ancienne base à côté ; en cas d'erreur, remet l'ancienne en place</td></tr>
+      <tr><td class="mono">ecrire, lire</td><td>Une requête à la fois, protégée par un verrou, car plusieurs collectes peuvent tourner en même temps</td></tr>
+      <tr><td class="mono">confiance</td><td>Fiabilité de la source × coefficient de méthode × coefficient de fraîcheur</td></tr>
+      <tr><td class="mono">enregistrer_collecte, enregistrer_mesure</td><td>Rangent la preuve, puis la valeur ; la plus fiable devient la valeur affichée</td></tr>
+      <tr><td class="mono">nouveau_passage, enregistrer_execution</td><td>Numérotent les collectes d'un lieu et tracent chaque étape (durée, requêtes, statut)</td></tr>
+      <tr><td class="mono">export_lieu</td><td>Rassemble un lieu entier : fiche, mesures, projets, événements, motifs, qualité, exécutions, journal</td></tr>
+      </tbody></table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h3><code>agent_ia.py</code> : la recherche web</h3>
+      <p>Pour les critères qu'aucune API ne donne, il envoie à Claude la liste des critères manquants. Claude cherche sur le web et répond dans un format imposé, qui l'empêche d'inventer un critère ou une source. La fonction <code>_ranger</code> range ensuite valeurs, projets et événements ; elle calcule la distance des projets à partir de leurs coordonnées ou du centre de leur commune. C'est le code, pas le modèle, qui calcule la confiance.</p>
+    </div>
+    <div class="box">
+      <h3><code>importer_recherche.py</code> : le chemin sans clé</h3>
+      <p>Une recherche faite dans une session Claude est écrite comme un petit script Python, avec chaque lien, qui produit un fichier JSON au format de l'agent. L'import efface les projets et événements du lieu, range le fichier avec <code>_ranger</code>, recompte T5 à T8 et trace l'import comme une étape de la collecte.</p>
+    </div>
+    <div class="box">
+      <h3><code>mesurer_qualite.py</code> : la mesure</h3>
+      <p>Relance au besoin la collecte publique de chaque lieu, lit les vues de qualité, teste le géocodage sur douze saisies, chronomètre les vues et les pages, et enregistre le tout dans <code>donnees/qualite_&lt;date&gt;.json</code>.</p>
+    </div>
+    <div class="box">
+      <h3><code>outils/generer_dossier.py</code> : le dossier</h3>
+      <p>Remplit les tableaux chiffrés et les schémas de ces pages à partir de la base et du rapport de qualité. Le texte rédigé n'est pas touché : on le relance après chaque collecte pour que le dossier reste exact.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Les règles que tout le code respecte</h2>
+  <div class="grid2">
+    <div class="box"><h3>Pas de valeur sans preuve</h3><p>Chaque mesure pointe vers sa collecte : la réponse brute ou la page lue, avec son adresse.</p></div>
+    <div class="box"><h3>Une seule valeur affichée</h3><p>Toutes les valeurs trouvées sont gardées ; la plus fiable est marquée « retenue ». Un index unique interdit d'en retenir deux.</p></div>
+    <div class="box"><h3>Rien d'inventé</h3><p>Une valeur introuvable reste vide et le critère s'affiche « manquant ». Une estimation est permise, mais marquée comme telle, avec une confiance basse.</p></div>
+    <div class="box"><h3>Tout est mesuré</h3><p>Chaque étape d'une collecte laisse sa trace : durée, requêtes envoyées et satisfaites, statut. La qualité de la base se lit par une requête.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>7. État des tests</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Partie</th><th>État</th><th>Détail</th></tr></thead>
+    <tbody>
+    <tr><td>Site, exports, base SQLite</td><td><span class="pill p-go">testé</span></td><td>Utilisé sur Saint-Vulbas et Fos-sur-Mer ; toutes les pages et tous les exports répondent</td></tr>
+    <tr><td>Sources publiques</td><td><span class="pill p-go">testé</span></td><td>Toutes appelées réellement ; OpenStreetMap échoue souvent par saturation</td></tr>
+    <tr><td>Import d'une recherche web</td><td><span class="pill p-go">testé</span></td><td>Fos-sur-Mer : 6 valeurs, 5 projets, 10 événements</td></tr>
+    <tr><td>Mise à niveau de la base</td><td><span class="pill p-go">testé</span></td><td>Toutes les lignes recopiées, fiches identiques avant et après, clés étrangères valides</td></tr>
+    <tr><td>Mesure de la qualité</td><td><span class="pill p-go">testé</span></td><td>Collecte mesurée sur les deux lieux, banc d'essai du géocodage, temps de réponse</td></tr>
+    <tr><td>Agent IA (API Claude)</td><td><span class="pill p-nogo">jamais lancé</span></td><td>Aucune clé API sur la machine ; son coût n'a pas été mesuré</td></tr>
+    <tr><td>Schéma sur PostgreSQL</td><td><span class="pill p-warn">non testé</span></td><td>Vérifié seulement sous SQLite</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>8. Lancer le site</h2>
+  <p>Double-cliquer sur <code>site/lancer.bat</code>. La première fois, il installe les dépendances, puis il ouvre le navigateur sur l'adresse du site. À la main, depuis le dossier <code>site</code> :</p>
+<pre class="sql">python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py</pre>
+  <p class="note">Puis ouvrir http://127.0.0.1:5000. Avant d'envoyer le dossier au groupe, retirer <code>cle_api.txt</code> s'il contient une clé, et <code>.venv</code>, qui se recrée tout seul.</p>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section>
+  <h1>Où installer un centre de données hyperscale ?</h1>
+  <p>Indiquez un lieu. Le site interroge les bases publiques (RTE, Géorisques, PeeringDB, Cartofriches, DVF, Géoportail de l'urbanisme…), puis un agent IA cherche sur le web ce qu'elles ne donnent pas : puissance disponible, délais, acceptabilité locale. Vous obtenez la base de données du lieu, chaque valeur avec sa source, sa date et un indice de confiance. Le site ne décide pas : c'est à vous de juger.</p>
+  {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+  <form class="saisie" method="post" action="{{ url_for('creer_lieu') }}">
+    <label for="lieu" class="muet" style="flex-basis:100%">Lieu (adresse, commune ou zone d'activité) · type de centre : hyperscale</label>
+    <input type="text" id="lieu" name="lieu" value="{{ saisie }}" placeholder="ex. Fos-sur-Mer, ou 12 rue de l'Industrie 59000 Lille" required>
+    <button type="submit">Lancer la collecte</button>
+  </form>
+  {% if not agent %}
+  <p class="muet"><span class="pastille p-alerte">Agent IA inactif</span> Aucune clé <span class="mono">ANTHROPIC_API_KEY</span> n'est définie : seules les bases publiques seront interrogées.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Lieux déjà étudiés</h2>
+  {% if lieux %}
+  <div class="defile"><table>
+    <thead><tr><th>Référence</th><th>Saisie</th><th>Commune</th><th>Région</th><th>État</th><th class="num">Renseignés</th><th class="num">À vérifier</th><th class="num">Manquants</th></tr></thead>
+    <tbody>
+    {% for l in lieux %}
+    <tr>
+      <td class="mono"><a href="{{ url_for('fiche', lieu_id=l.id) }}">{{ l.reference }}</a></td>
+      <td>{{ l.libelle_saisi }}</td><td>{{ l.commune }}</td><td>{{ l.region }}</td>
+      <td>{% if l.statut == 'en_collecte' %}<span class="pastille p-info">collecte en cours</span>{% else %}<span class="pastille p-ok">terminée</span>{% endif %}</td>
+      <td class="num">{{ l.nb_renseignes }}</td><td class="num">{{ l.nb_a_verifier }}</td><td class="num">{{ l.nb_manquants }}</td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+  <p class="muet">Aucun lieu pour l'instant. Saisissez-en un ci-dessus : la fiche se remplit en quelques minutes.</p>
+  {% endif %}
+</section>
+{% endblock %}

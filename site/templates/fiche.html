@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set l = d.lieu %}
+{% block titre %}{{ l.commune }} · fiche hyperscale{% endblock %}
+{% block entete %}{% if l.statut == 'en_collecte' %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block contenu %}
+<section>
+  <span class="muet mono">Fiche {{ l.reference }} · type : hyperscale</span>
+  <h1>{{ l.libelle_saisi }}</h1>
+  <p class="muet">{{ l.commune }} (INSEE {{ l.commune_insee }}), {{ l.departement }}, {{ l.region }} · {{ "%.5f"|format(l.latitude) }}, {{ "%.5f"|format(l.longitude) }}</p>
+  <div class="chiffres">
+    <div class="chiffre"><b>{{ d.etat_collecte.nb_renseignes }}</b><span>renseignés</span></div>
+    <div class="chiffre"><b>{{ d.etat_collecte.nb_a_verifier }}</b><span>à vérifier</span></div>
+    <div class="chiffre"><b>{{ d.etat_collecte.nb_manquants }}</b><span>manquants</span></div>
+    <div class="chiffre"><b>{{ d.etat_collecte.confiance_moyenne|nombre }}</b><span>confiance moyenne</span></div>
+  </div>
+  <div class="actions">
+    {% if l.statut == 'en_collecte' %}<span class="pastille p-info">Collecte en cours, la page se met à jour toute seule</span>{% endif %}
+    <a class="bouton" href="{{ url_for('export_json', lieu_id=l.id) }}">Télécharger le lieu (.json)</a>
+    <a class="bouton second" href="{{ url_for('export_csv', lieu_id=l.id) }}">Fiche (.csv)</a>
+    <a class="bouton second" href="{{ url_for('base_sqlite') }}">Base complète (.sqlite)</a>
+    <a class="bouton second" href="{{ url_for('api_lieu', lieu_id=l.id) }}">API JSON</a>
+    {% if l.statut != 'en_collecte' %}
+    <form method="post" action="{{ url_for('relancer', lieu_id=l.id) }}"><button class="second" type="submit">Relancer la collecte</button></form>
+    {% endif %}
+  </div>
+</section>
+
+<section>
+  <h2>Journal de la collecte</h2>
+  <div class="boite journal">
+    {% for j in d.journal %}<div><span class="pastille p-{{ j.niveau }}">{{ j.niveau }}</span> {{ j.horodatage[11:19] }} {{ j.message }}</div>{% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Les {{ d.fiche|length }} critères</h2>
+  <p class="muet">« À vérifier » : confiance inférieure à 0,5. La confiance vaut fiabilité de la source × méthode × fraîcheur. Le lien « preuve » ouvre la page ou la requête d'origine.</p>
+  <div class="defile"><table>
+    <thead><tr><th>Critère</th><th class="num">Valeur</th><th>Unité</th><th>Précision</th><th>Source · méthode</th><th class="num">Année</th><th class="num">Confiance</th><th>État</th><th>Repère hyperscale</th></tr></thead>
+    <tbody>
+    {% for famille, lignes in familles.items() %}
+      <tr class="famille"><td colspan="9">{{ famille }}</td></tr>
+      {% for f in lignes %}
+      <tr>
+        <td><span class="mono">{{ f.critere_code.split('_')[0] }}</span> {{ f.critere }}<br><span class="muet">{{ f.indicateur }}</span><br><span class="muet mono">{{ f.sous_famille }} › {{ f.sous_sous_famille }} · {{ f.taxon_code }}</span></td>
+        <td class="num">{{ f.valeur|nombre }}</td><td>{{ f.unite }}</td>
+        <td>{{ f.valeur_texte or '' }}</td>
+        <td>{% if f.source %}{{ f.source }}<br><span class="muet">{{ f.methode }}</span>{% if f.preuve_url and f.preuve_url.startswith('http') %} · <a href="{{ f.preuve_url }}" target="_blank" rel="noopener">preuve</a>{% endif %}{% endif %}</td>
+        <td class="num">{{ f.millesime or '' }}</td>
+        <td class="num">{{ f.confiance|nombre if f.confiance is not none else '' }}</td>
+        <td>{% if f.etat == 'renseigné' %}<span class="pastille p-ok">renseigné</span>{% elif f.etat == 'à vérifier' %}<span class="pastille p-alerte">à vérifier</span>{% else %}<span class="pastille p-erreur">manquant</span>{% endif %}</td>
+        <td class="muet">{{ f.repere or '' }}</td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>Acceptabilité en détail</h2>
+  {% if d.projets_voisins %}
+  <h3>Projets de centres voisins (50 km, 5 ans)</h3>
+  <div class="defile"><table>
+    <thead><tr><th>Projet</th><th>Porteur</th><th>Commune</th><th class="num">Distance</th><th class="num">Puissance</th><th>Statut</th><th class="num">Confiance</th><th>Source</th></tr></thead>
+    <tbody>{% for p in d.projets_voisins %}
+    <tr><td>{{ p.nom }}</td><td>{{ p.porteur or '' }}</td><td>{{ p.commune or '' }}</td><td class="num">{{ p.distance_km|nombre }} km</td><td class="num">{{ p.puissance_mw|nombre }} MW</td><td>{{ p.statut }}</td><td class="num">{{ p.confiance|nombre }}</td><td><a href="{{ p.url }}" target="_blank" rel="noopener">lien</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% endif %}
+  {% if d.evenements_acceptabilite %}
+  <h3>Événements</h3>
+  <div class="defile"><table>
+    <thead><tr><th>Date</th><th>Projet</th><th>Type</th><th>Acteur</th><th>Position</th><th>Résumé et citation</th><th>Motifs</th><th class="num">Confiance</th></tr></thead>
+    <tbody>{% for e in d.evenements_acceptabilite %}
+    <tr><td class="mono">{{ e.date_evenement or '' }}</td><td>{{ projets[e.projet_id].nom if e.projet_id in projets else '—' }}</td><td>{{ e.type_evenement.replace('_', ' ') }}</td>
+      <td>{{ e.acteur_type }}{% if e.acteur_nom %}<br><span class="muet">{{ e.acteur_nom }}</span>{% endif %}</td>
+      <td>{% if e.position == 'opposition' %}<span class="pastille p-erreur">opposition</span>{% elif e.position == 'reserve' %}<span class="pastille p-alerte">réserve</span>{% elif e.position == 'soutien' %}<span class="pastille p-ok">soutien</span>{% else %}<span class="pastille p-info">neutre</span>{% endif %}</td>
+      <td>{{ e.resume }}{% if e.extrait %}<br><span class="muet">« {{ e.extrait }} »</span>{% endif %} <a href="{{ e.url }}" target="_blank" rel="noopener">source</a></td>
+      <td>{{ (e.motifs or '').replace(',', ', ') }}</td><td class="num">{{ e.confiance|nombre }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% endif %}
+  {% if d.motifs %}
+  <h3>Motifs invoqués</h3>
+  <div class="defile" style="max-width:520px"><table>
+    <thead><tr><th>Motif</th><th class="num">Contre</th><th class="num">Pour</th></tr></thead>
+    <tbody>{% for m in d.motifs %}<tr><td>{{ m.motif }}</td><td class="num">{{ m.nb_contre }}</td><td class="num">{{ m.nb_pour }}</td></tr>{% endfor %}</tbody></table></div>
+  {% endif %}
+  {% if not d.projets_voisins and not d.evenements_acceptabilite %}
+  <p class="muet">{% if agent %}Aucun projet ni événement enregistré pour l'instant.{% else %}L'acceptabilité est recherchée par l'agent IA, inactif faute de clé ANTHROPIC_API_KEY.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

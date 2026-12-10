@@ -1,0 +1,104 @@
+/* VOICE : dossier technique d'étudiants, sobre et exact
+   IDEA : un cahier d'ingénieur, schémas annotés et tableaux de mesure
+   PICTURE : schémas dessinés (architecture, collecteur, base) en tête de chaque partie
+   COLOUR and TYPE : vert sapin sur blanc cassé, IBM Plex Sans, Space Grotesk pour les titres
+   LAYOUT : une colonne de lecture, tableaux larges défilants, menu des cinq pages en tête */
+:root{
+  --bg:#f6f8f8; --surface:#ffffff; --fg:#14211f; --muted:#56635f; --line:#d5dedb;
+  --accent:#0f6b5c; --accent-soft:#e1f0ec; --schema-bg:#ffffff;
+  --go:#1d7a3a; --go-bg:#e2f3e6; --warn:#9a6200; --warn-bg:#fbf0d9; --nogo:#b3261e; --nogo-bg:#fbe5e3; --info:#2d5b9a; --info-bg:#e5edf8;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1716; --surface:#16211f; --fg:#e3ece9; --muted:#9aaba6; --line:#2b3a37;
+  --accent:#5cc8b2; --accent-soft:#1a3430;
+  --go:#6fd18b; --go-bg:#173323; --warn:#e8b45a; --warn-bg:#3a2c12; --nogo:#f08a80; --nogo-bg:#3d1c19; --info:#8cb4ee; --info-bg:#1a2840; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1716; --surface:#16211f; --fg:#e3ece9; --muted:#9aaba6; --line:#2b3a37;
+  --accent:#5cc8b2; --accent-soft:#1a3430;
+  --go:#6fd18b; --go-bg:#173323; --warn:#e8b45a; --warn-bg:#3a2c12; --nogo:#f08a80; --nogo-bg:#3d1c19; --info:#8cb4ee; --info-bg:#1a2840; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.6;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-block:32px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:700}
+h2{font-size:1.45rem;font-weight:600;padding-bottom:8px;border-bottom:2px solid var(--accent)}
+h2 code{font-size:.8em;color:var(--accent)}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0;max-width:72ch}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+header.tete{display:flex;flex-direction:column;gap:14px}
+.surtitre{font-size:.85rem;color:var(--accent);font-weight:600}
+.lede{font-size:1.06rem;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;font-size:.9rem}
+.nav a{padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;background:var(--surface)}
+.nav a:hover{border-color:var(--accent)}
+.nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.87rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--accent-soft);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.fam td{background:var(--bg);font-family:var(--f-display);font-weight:600;color:var(--accent)}
+tr.sfam td{background:var(--bg);font-weight:600;font-size:.84rem;color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.p-go{background:var(--go-bg);color:var(--go)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-nogo{background:var(--nogo-bg);color:var(--nogo)} .p-info{background:var(--info-bg);color:var(--info)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.box ul,.box ol{margin:0;padding-left:20px}
+.formula,.sql{font-family:var(--f-mono);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 14px;font-size:.84rem;overflow-x:auto;white-space:pre;margin:0;line-height:1.5}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 16px;display:flex;flex-direction:column;min-width:130px}
+.stat b{font-family:var(--f-display);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--muted)}
+.note{font-size:.88rem;color:var(--muted)}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:.92rem}
+.facts dt{font-weight:600;color:var(--muted)}
+.facts dd{margin:0;min-width:0}
+/* Schémas rendus en images (fond clair fixe, défilement horizontal si l'écran est étroit) */
+.schema{background:var(--schema-bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin:0}
+.schema svg{display:block;margin:0 auto;height:auto;min-width:620px}
+/* Schémas dessinés à la main : couleurs du thème */
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.88rem;color:var(--muted)}
+.dessin{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;color:var(--fg)}
+.dessin svg{display:block;width:100%;height:auto;min-width:760px}
+.dessin .n{fill:var(--surface);stroke:currentColor;stroke-width:1.3}
+.dessin .g{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.dessin .ext{fill:var(--accent-soft);stroke:currentColor;stroke-width:1.3}
+.dessin text{font-family:var(--f-body);font-size:12px;fill:currentColor}
+.dessin .t{font-weight:600;font-size:13px}
+.dessin .s{fill:var(--muted);font-size:11px}
+.dessin .gl{fill:var(--muted);font-size:11px;font-weight:600}
+.dessin .lab{font-weight:600;font-size:11.5px}
+.dessin .aller{fill:none;stroke:currentColor;stroke-width:1.4}
+.dessin .retour{fill:none;stroke:var(--accent);stroke-width:1.4}
+.dessin .lab.r{fill:var(--accent)}
+.dessin .echec{fill:none;stroke:var(--nogo);stroke-width:1.3;stroke-dasharray:6 4}
+.dessin .lab.e{fill:var(--nogo)}
+.dessin .pa{fill:currentColor}
+.dessin .pr{fill:var(--accent)}
+.dessin .pe{fill:var(--nogo)}
+.legende{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.85rem;color:var(--muted)}
+.legende span::before{content:"";display:inline-block;width:26px;height:0;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+.legende .l-aller::before{border-color:var(--fg)}
+.legende .l-retour::before{border-color:var(--accent)}
+.legende .l-echec::before{border-color:var(--nogo);border-top-style:dashed}
+ol.etapes{margin:0;padding-left:28px;columns:2 340px;column-gap:32px;font-size:.92rem}
+ol.etapes li{break-inside:avoid;margin-bottom:4px}
+/* Barres de mesure */
+.barres{display:flex;flex-direction:column;gap:6px;font-size:.86rem}
+.barre{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.barre .fond{display:block;background:var(--accent-soft);border-radius:3px;height:14px;overflow:hidden}
+.barre .plein{display:block;background:var(--accent);height:100%}
+.barre .plein.mal{background:var(--nogo)}
+.barre .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:560px){.barre{grid-template-columns:minmax(0,1fr) 5em}.barre .fond{grid-column:1/-1;grid-row:2}.facts{grid-template-columns:1fr}.facts dd{margin-bottom:6px}}

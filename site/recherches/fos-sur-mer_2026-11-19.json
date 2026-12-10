@@ -1,0 +1,296 @@
+{
+  "mesures": [
+    {
+      "critere_code": "E2_puissance",
+      "valeur": 600,
+      "valeur_texte": "Capacité d'accueil du réseau actuel de la zone Fos-Berre : 600 MW, pouvant passer à 1 200 MW, pour environ 4 400 MW de besoins industriels d'ici 2030. Capacité déjà très demandée.",
+      "source_code": "enquete_pub",
+      "url": "https://www.debatpublic.fr/sites/default/files/2025-12/SDDR-CA40-Industries-Mediterranee.pdf",
+      "millesime": 2025,
+      "extrait": "capacité d'accueil très limitée du réseau actuel : 600 MW, pouvant passer à 1200",
+      "est_estimation": false
+    },
+    {
+      "critere_code": "E3_delai",
+      "valeur": 3,
+      "valeur_texte": "Lié à la ligne 400 kV Jonquières-Saint-Vincent – Fos (+4,4 GW) : premières installations visées en janvier 2029 ; RTE annonce 2035 au plus tôt en cas d'enfouissement total. Enquête d'utilité publique à l'automne 2026.",
+      "source_code": "presse",
+      "url": "https://www.connaissancedesenergies.org/afp/projet-controverse-de-ligne-tht-vers-fos-letat-lance-lenquete-dutilite-publique-261015",
+      "millesime": 2026,
+      "extrait": "mettre les premières installations en service dès janvier 2029",
+      "est_estimation": false
+    },
+    {
+      "critere_code": "C3_fibre",
+      "valeur": 97.8,
+      "valeur_texte": "8 449 locaux raccordables au 1er trimestre 2026 (agrégateur ZoneADSL, d'après les données Arcep)",
+      "source_code": "presse",
+      "url": "https://www.zoneadsl.com/couverture/bouches-du-rhone/fos-sur-mer-13270.html",
+      "millesime": 2026,
+      "extrait": "le taux d'éligibilité atteint 97,79 %",
+      "est_estimation": false
+    },
+    {
+      "critere_code": "T9_position_elus",
+      "valeur": 0,
+      "valeur_texte": "Aucune prise de position publique du maire de Fos-sur-Mer sur les data centers trouvée. La Métropole admet leur implantation dans la ZIP de Fos sous conditions (foncier, énergie).",
+      "source_code": "presse",
+      "url": "https://madeinmarseille.net/actualite/provence/170087-apres-marseille-le-futur-des-data-centers-secrit-a-ouest-de-la-metropole/",
+      "millesime": 2025,
+      "extrait": "un plan d'orientations stratégiques pour l'accueil des datacenters",
+      "est_estimation": false
+    },
+    {
+      "critere_code": "T10_regle_locale",
+      "valeur": 0,
+      "valeur_texte": "Pas de moratoire trouvé pour Fos. La Métropole a voté des orientations pour un « accueil vertueux » des data centers (un cadre, pas une interdiction). La Ville de Marseille veut en réguler l'implantation, sans effet sur Fos.",
+      "source_code": "collectivites",
+      "url": "https://ampmetropole.fr/wp-content/uploads/2025/12/Innovation-et-ia-projets-territoriaux-JEUDI-10h-.pdf",
+      "millesime": 2025,
+      "extrait": "Orientations Stratégiques Territoriales pour l'Accueil Vertueux des Datacenters",
+      "est_estimation": false
+    },
+    {
+      "critere_code": "T11_tonalite_presse",
+      "valeur": 80,
+      "valeur_texte": "Estimation sur un petit échantillon : sur 5 articles de 2026 trouvés sur les data centers de la métropole, 4 sont centrés sur la contestation (France 3, Marsactu, Politis, LADN) et 1 est positif (Made in Marseille, Phocea DC).",
+      "source_code": "estimation_ia",
+      "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/bouches-du-rhone/marseille/vous-etes-deja-fortement-pollues-donc-un-peu-plus-un-peu-moins-un-projet-de-data-center-declenche-la-resistance-d-elus-et-de-riverains-3337127.html",
+      "millesime": 2026,
+      "extrait": "un projet de data center déclenche la résistance d'élus et de riverains",
+      "est_estimation": true
+    }
+  ],
+  "projets_voisins": [
+    {
+      "reference": "TELEHOUSE",
+      "nom": "Campus Telehouse « Cézanne » (8 data centers)",
+      "porteur": "Telehouse",
+      "commune": "Les Pennes-Mirabeau",
+      "latitude": null,
+      "longitude": null,
+      "distance_km": null,
+      "puissance_mw": 48,
+      "surface_ha": 6,
+      "statut": "autorise",
+      "annee_annonce": 2025,
+      "source_code": "presse",
+      "url": "https://s3.fr-par.scw.cloud/strapi-uploads/CP_Recours_contre_le_data_center_des_pennes_mirabeau_docx_1a3b37f880.pdf"
+    },
+    {
+      "reference": "MRS5",
+      "nom": "Digital Realty MRS5 (ancien silo à sucre)",
+      "porteur": "Digital Realty",
+      "commune": "Marseille",
+      "latitude": null,
+      "longitude": null,
+      "distance_km": null,
+      "puissance_mw": 22,
+      "surface_ha": null,
+      "statut": "inconnu",
+      "annee_annonce": 2023,
+      "source_code": "presse",
+      "url": "https://go2.digitalrealty.com/rs/087-YZJ-646/images/Infographic_Digital_Realty_2403_ MRS5_FR.pdf"
+    },
+    {
+      "reference": "SEGRO",
+      "nom": "Plateforme logistique et data center Segro (Marseille 16e)",
+      "porteur": "Segro",
+      "commune": "Marseille",
+      "latitude": null,
+      "longitude": null,
+      "distance_km": null,
+      "puissance_mw": null,
+      "surface_ha": null,
+      "statut": "inconnu",
+      "annee_annonce": 2024,
+      "source_code": "petitions",
+      "url": "https://www.laquadrature.net/wp-content/uploads/sites/8/2025/03/Enquete-publique-Segro-Logistics-Le-Nuage-etait-sous-nos-pieds-.pdf"
+    },
+    {
+      "reference": "MRS6",
+      "nom": "Digital Realty MRS6 (ancien entrepôt Decathlon)",
+      "porteur": "Digital Realty",
+      "commune": "Bouc-Bel-Air",
+      "latitude": null,
+      "longitude": null,
+      "distance_km": null,
+      "puissance_mw": null,
+      "surface_ha": 2.6,
+      "statut": "autorise",
+      "annee_annonce": 2025,
+      "source_code": "presse",
+      "url": "https://www.ladn.eu/?p=720569"
+    },
+    {
+      "reference": "DLR-OUEST",
+      "nom": "Projet Digital Realty à l'ouest de la Métropole (zone Fos-Berre), 1re phase prévue en 2028",
+      "porteur": "Digital Realty",
+      "commune": null,
+      "latitude": null,
+      "longitude": null,
+      "distance_km": null,
+      "puissance_mw": null,
+      "surface_ha": null,
+      "statut": "annonce",
+      "annee_annonce": 2025,
+      "source_code": "enquete_pub",
+      "url": "https://www.debatpublic.fr/sites/default/files/2025-07/FBP-CA102-Digital-Realty.pdf"
+    }
+  ],
+  "evenements": [
+    {
+      "projet_reference": "TELEHOUSE",
+      "type_evenement": "recours_contentieux",
+      "date_evenement": "2026-07-28",
+      "acteur_type": "association",
+      "acteur_nom": "FNE 13, Data for Good, deux CIQ et des riverains",
+      "position": "opposition",
+      "resume": "Recours environnemental contre l'autorisation préfectorale d'exploiter le campus.",
+      "extrait": "puissance commerciale de 48 mégawatts",
+      "url": "https://s3.fr-par.scw.cloud/strapi-uploads/CP_Recours_contre_le_data_center_des_pennes_mirabeau_docx_1a3b37f880.pdf",
+      "source_code": "presse",
+      "motifs": [
+        "risque",
+        "eau",
+        "electricite"
+      ]
+    },
+    {
+      "projet_reference": "TELEHOUSE",
+      "type_evenement": "recours_contentieux",
+      "date_evenement": null,
+      "acteur_type": "association",
+      "acteur_nom": "MNLE 13 et des riverains",
+      "position": "opposition",
+      "resume": "Second recours contre le projet, porté par une autre association et des habitants.",
+      "extrait": "",
+      "url": "https://www.datacenterdynamics.com/en/news/change-of-mayor-prompts-appeal-against-data-center-planned-in-provence-france/",
+      "source_code": "presse",
+      "motifs": [
+        "risque"
+      ]
+    },
+    {
+      "projet_reference": "TELEHOUSE",
+      "type_evenement": "prise_position_elu",
+      "date_evenement": "2026-04-30",
+      "acteur_type": "elus",
+      "acteur_nom": "Romain Amaro, nouveau maire",
+      "position": "reserve",
+      "resume": "Le nouveau maire, qui hérite d'un permis signé par son prédécesseur, évoque son retrait ; la commune veut renégocier avec Telehouse après le recours.",
+      "extrait": "",
+      "url": "https://www.pennes-mirabeau.org/images/pdf/ville/delib2026/04b/pv.pdf",
+      "source_code": "collectivites",
+      "motifs": [
+        "concertation"
+      ]
+    },
+    {
+      "projet_reference": "MRS5",
+      "type_evenement": "avis_autorite_env",
+      "date_evenement": "2024-04-04",
+      "acteur_type": "etat",
+      "acteur_nom": "MRAe PACA",
+      "position": "neutre",
+      "resume": "Avis délibéré de l'autorité environnementale sur l'étude d'impact de MRS5 (conclusions non lues ici).",
+      "extrait": "",
+      "url": "https://www.mrae.developpement-durable.gouv.fr/IMG/pdf/2024appaca16.pdf",
+      "source_code": "autorite_env",
+      "motifs": []
+    },
+    {
+      "projet_reference": "MRS5",
+      "type_evenement": "manifestation",
+      "date_evenement": null,
+      "acteur_type": "association",
+      "acteur_nom": "Le Nuage était sous nos pieds",
+      "position": "opposition",
+      "resume": "Le collectif marseillais s'oppose au projet et dénonce les conflits d'usage pour l'eau, l'électricité et le foncier.",
+      "extrait": "",
+      "url": "https://www.banquedesterritoires.fr/datacenters-et-impact-environnemental-la-contestation-sancre-marseille",
+      "source_code": "presse",
+      "motifs": [
+        "eau",
+        "electricite",
+        "artificialisation"
+      ]
+    },
+    {
+      "projet_reference": null,
+      "type_evenement": "deliberation",
+      "date_evenement": null,
+      "acteur_type": "elus",
+      "acteur_nom": "Conseil municipal de Marseille",
+      "position": "reserve",
+      "resume": "La Ville de Marseille a voté le souhait d'encadrer l'implantation des data centers et des câbles sous-marins.",
+      "extrait": "",
+      "url": "https://madeinmarseille.net/actualite/provence/147254-marseille-veut-reguler-implantation-des-cables-sous-marins-et-data-centers/",
+      "source_code": "presse",
+      "motifs": [
+        "artificialisation",
+        "concertation"
+      ]
+    },
+    {
+      "projet_reference": "SEGRO",
+      "type_evenement": "petition",
+      "date_evenement": "2024-02-26",
+      "acteur_type": "association",
+      "acteur_nom": "Le Nuage était sous nos pieds",
+      "position": "opposition",
+      "resume": "Contribution d'opposition à l'enquête publique, qui critique une enquête d'un mois peu annoncée.",
+      "extrait": "",
+      "url": "https://www.laquadrature.net/wp-content/uploads/sites/8/2025/03/Enquete-publique-Segro-Logistics-Le-Nuage-etait-sous-nos-pieds-.pdf",
+      "source_code": "petitions",
+      "motifs": [
+        "concertation"
+      ]
+    },
+    {
+      "projet_reference": "MRS6",
+      "type_evenement": "article_presse",
+      "date_evenement": null,
+      "acteur_type": "riverains",
+      "acteur_nom": null,
+      "position": "opposition",
+      "resume": "La contestation locale s'organise contre les projets de la métropole, dont celui de Bouc-Bel-Air.",
+      "extrait": "",
+      "url": "https://www.ladn.eu/?p=720569",
+      "source_code": "presse",
+      "motifs": [
+        "bruit",
+        "artificialisation"
+      ]
+    },
+    {
+      "projet_reference": null,
+      "type_evenement": "regle_locale",
+      "date_evenement": "2025-06-30",
+      "acteur_type": "elus",
+      "acteur_nom": "Métropole Aix-Marseille-Provence",
+      "position": "neutre",
+      "resume": "Vote des orientations pour l'« accueil vertueux » des data centers, qui admettent la ZIP de Fos sous conditions de foncier et d'énergie.",
+      "extrait": "",
+      "url": "https://ampmetropole.fr/wp-content/uploads/2025/12/Innovation-et-ia-projets-territoriaux-JEUDI-10h-.pdf",
+      "source_code": "collectivites",
+      "motifs": []
+    },
+    {
+      "projet_reference": null,
+      "type_evenement": "petition",
+      "date_evenement": null,
+      "acteur_type": "riverains",
+      "acteur_nom": "Collectif THT 13/30",
+      "position": "opposition",
+      "resume": "44 000 signatures contre la ligne aérienne 400 kV vers Fos, dont dépend la puissance disponible (ce n'est pas un data center).",
+      "extrait": "Malgré 44 000 signatures et l'opposition des élus",
+      "url": "https://www.les-energies-renouvelables.eu/article/actualites/energies/malgre-44-000-signatures-et-lopposition-des-elus-l-etat-avance-sur-sa-ligne-electrique-en-camargue-1347/",
+      "source_code": "presse",
+      "motifs": [
+        "paysage",
+        "electricite"
+      ]
+    }
+  ]
+}

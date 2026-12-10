@@ -1,0 +1,82 @@
+<svg viewBox="0 0 1100 360" role="img" aria-label="Fonctionnement d'un collecteur : huit étapes, de la remise à zéro des compteurs à la trace de l'exécution, avec le cache, l'API publique et le chemin d'échec." xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="col-pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pa" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="col-pr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pr" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="col-pe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pe" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+
+  <!-- Orchestration -->
+  <rect class="n" x="30" y="20" width="300" height="50" rx="6"/>
+  <text class="t" x="180" y="41" text-anchor="middle">collecter_sources_officielles</text>
+  <text class="s" x="180" y="58" text-anchor="middle">lieu, numéro de passage</text>
+  <path class="aller" d="M105 70V128" marker-end="url(#col-pa)"/>
+  <text class="lab" x="112" y="104">pour chacun des 12</text>
+
+  <!-- Les huit étapes -->
+  <rect class="n" x="30" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="105" y="154" text-anchor="middle">1. Compteurs à zéro</text>
+  <text class="s" x="105" y="172" text-anchor="middle">chronomètre lancé</text>
+
+  <rect class="n" x="210" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="285" y="154" text-anchor="middle">2. fonction(Contexte)</text>
+  <text class="s" x="285" y="172" text-anchor="middle">ex. f2_prix_foncier</text>
+
+  <rect class="n" x="390" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="465" y="154" text-anchor="middle">3. _get_json(url)</text>
+  <text class="s" x="465" y="172" text-anchor="middle">cache, sinon requête</text>
+
+  <rect class="n" x="570" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="645" y="154" text-anchor="middle">4. Ranger la preuve</text>
+  <text class="s" x="645" y="172" text-anchor="middle">enregistrer_collecte</text>
+
+  <rect class="n" x="750" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="825" y="154" text-anchor="middle">5. Calcul</text>
+  <text class="s" x="825" y="172" text-anchor="middle">distance, médiane, niveau</text>
+
+  <rect class="n" x="930" y="130" width="150" height="60" rx="6"/>
+  <text class="t" x="1005" y="154" text-anchor="middle">6. Ranger la valeur</text>
+  <text class="s" x="1005" y="172" text-anchor="middle">enregistrer_mesure</text>
+
+  <rect class="n" x="930" y="250" width="150" height="60" rx="6"/>
+  <text class="t" x="1005" y="274" text-anchor="middle">7. Tracer l'exécution</text>
+  <text class="s" x="1005" y="292" text-anchor="middle">enregistrer_execution</text>
+
+  <rect class="n" x="750" y="250" width="150" height="60" rx="6"/>
+  <text class="t" x="825" y="274" text-anchor="middle">8. Journal</text>
+  <text class="s" x="825" y="292" text-anchor="middle">ok, sans valeur, échec</text>
+
+  <!-- Sources de la réponse -->
+  <rect class="ext" x="300" y="250" width="130" height="50" rx="6"/>
+  <text class="t" x="365" y="271" text-anchor="middle">Cache disque</text>
+  <text class="s" x="365" y="288" text-anchor="middle">gardé 24 h</text>
+  <rect class="ext" x="460" y="250" width="150" height="50" rx="6"/>
+  <text class="t" x="535" y="271" text-anchor="middle">API publique</text>
+  <text class="s" x="535" y="288" text-anchor="middle">jusqu'à 3 tentatives</text>
+
+  <!-- Enchaînement -->
+  <path class="aller" d="M180 160H208" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M360 160H388" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M540 160H568" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M720 160H748" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M900 160H928" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M1005 190V248" marker-end="url(#col-pa)"/>
+  <path class="aller" d="M930 280H902" marker-end="url(#col-pa)"/>
+
+  <!-- Cache et API : aller et retour -->
+  <path class="aller" d="M415 190L380 248" marker-end="url(#col-pa)"/>
+  <text class="lab" x="380" y="222" text-anchor="end">lit</text>
+  <path class="retour" d="M404 250L436 192" marker-end="url(#col-pr)"/>
+  <text class="lab r" x="428" y="238">données</text>
+  <path class="aller" d="M490 190L520 248" marker-end="url(#col-pa)"/>
+  <text class="lab" x="490" y="226" text-anchor="end">GET</text>
+  <path class="retour" d="M546 248L512 192" marker-end="url(#col-pr)"/>
+  <text class="lab r" x="548" y="222">JSON</text>
+
+  <!-- Échec : trois tentatives sans réponse -->
+  <path class="echec" d="M465 130V110H1094V280H1082" marker-end="url(#col-pe)"/>
+  <text class="lab e" x="780" y="104" text-anchor="middle">3 échecs : exception, statut « échec », étapes 4 à 6 sautées</text>
+
+  <!-- Retour à la boucle -->
+  <path class="aller" d="M825 310V336H105V192" marker-end="url(#col-pa)"/>
+  <text class="lab" x="470" y="330" text-anchor="middle">collecteur suivant (une panne n'arrête pas les autres)</text>
+</svg>
