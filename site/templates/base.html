@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <body>
 <header class="barre"><div>
   <a class="marque" href="{{ url_for('accueil') }}">Implantation de centres hyperscale</a>
-  <nav><a href="{{ url_for('accueil') }}">Nouveau lieu</a><a href="{{ url_for('base_sqlite') }}">Base complète (.sqlite)</a><a href="{{ url_for('base_sql') }}">Base complète (.sql)</a></nav>
+  <nav><a href="{{ url_for('accueil') }}">Nouveau lieu</a><a href="{{ url_for('referentiel.reglementation') }}">Réglementation</a><a href="{{ url_for('base_sqlite') }}">Base complète (.sqlite)</a><a href="{{ url_for('base_sql') }}">Base complète (.sql)</a></nav>
 </div></header>
 <main>{% block contenu %}{% endblock %}</main>
 </body>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Réglementation{% if lieu %} · {{ lieu.libelle_saisi }}{% endif %}{% endblock %}
+{% block contenu %}
+<section>{% if lieu %}<p><a href="{{ url_for('fiche',lieu_id=lieu.id) }}">Retour à la fiche</a></p>{% endif %}
+<h1>Réglementation{% if lieu %} · {{ lieu.libelle_saisi }}{% endif %}</h1>
+<p>Quatre points de départ pour un projet en France. L’équipe doit confirmer les textes en vigueur et leur applicabilité à la parcelle, aux équipements et aux effets du projet. D’autres règles peuvent s’appliquer.</p>
+<nav class="actions" aria-label="Échelles réglementaires">{% for r in regles %}<a href="#echelle-{{ loop.index }}">{{ r.echelle }}</a>{% endfor %}</nav></section>
+{% for r in regles %}<section id="echelle-{{ loop.index }}" class="boite"><h2>{{ r.echelle }} · {{ r.texte }}</h2>
+<p class="muet">{{ r.territoire }}</p><h3>{{ r.question }}</h3><p>{{ r.action }}</p>
+<p><a href="{{ r.url }}">{{ r.source }} · consulter la référence</a></p>
+{% if r.criteres %}<p>Critères associés à consulter</p><ul>{% for code in r.criteres %}
+<li>{% if lieu %}<a href="{{ url_for('referentiel.graphe',lieu_id=lieu.id,critere=code) }}">{{ criteres[code].critere }}</a>{% else %}{{ criteres[code].critere }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>{% endfor %}{% endblock %}

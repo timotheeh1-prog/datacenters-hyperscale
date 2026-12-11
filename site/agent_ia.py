@@ -9,7 +9,6 @@ import json
 import os
 from datetime import date
 
-import anthropic
 
 import collecteurs
 import db
@@ -165,6 +164,7 @@ def disponible() -> bool:
 
 
 def rechercher(lieu: dict) -> None:
+    import anthropic
     lid, annee = lieu["id"], date.today().year
     fiche = db.lire("SELECT critere_code, valeur, unite, valeur_texte FROM v_fiche_lieu WHERE lieu_id = ?", (lid,))
     manquants = {f["critere_code"] for f in fiche if f["valeur"] is None} - set(CRITERES_COMPTES)
