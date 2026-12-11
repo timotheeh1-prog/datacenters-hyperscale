@@ -14,6 +14,8 @@
     <div class="chiffre"><b>{{ d.etat_collecte.confiance_moyenne|nombre }}</b><span>confiance moyenne</span></div>
   </div>
   <div class="actions">
+    <a class="bouton second" href="{{ url_for('referentiel.graphe', lieu_id=l.id) }}">Graphe de connaissances</a>
+    <a class="bouton second" href="{{ url_for('referentiel.reglementation', lieu_id=l.id) }}">Réglementation du projet</a>
     {% if l.statut == 'en_collecte' %}<span class="pastille p-info">Collecte en cours, la page se met à jour toute seule</span>{% endif %}
     <a class="bouton" href="{{ url_for('export_json', lieu_id=l.id) }}">Télécharger le lieu (.json)</a>
     <a class="bouton second" href="{{ url_for('export_csv', lieu_id=l.id) }}">Fiche (.csv)</a>

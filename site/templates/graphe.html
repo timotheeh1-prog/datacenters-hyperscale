@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}Graphe de connaissances · {{ lieu.libelle_saisi }}{% endblock %}
+{% block entete %}
+<style>
+.chaine{display:grid;grid-template-columns:1fr auto 1.3fr auto 1fr;align-items:center;gap:12px}
+.noeud{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.noeud b,.noeud small{display:block}.noeud small{color:var(--muted)}
+.mesure{border:2px solid var(--accent)}.lien{color:var(--accent);text-align:center}
+.branche{padding:10px 0;text-align:center}.classement{border-left:4px solid var(--accent);padding-left:12px}
+select{max-width:100%;padding:8px;font:inherit}
+@media(max-width:700px){.chaine{grid-template-columns:1fr}.lien span{display:none}.lien:after{content:" ↓"}}
+</style>
+{% endblock %}
+{% block contenu %}
+<section><p><a href="{{ url_for('fiche',lieu_id=lieu.id) }}">Retour à la fiche</a></p>
+<h1>Graphe de connaissances · {{ lieu.libelle_saisi }}</h1>
+<p>Chaque site utilise le même modèle. Une mesure renseigne un critère pour ce site et renvoie à sa source. Le critère est rattaché à une famille par sa catégorie.</p>
+<form method="get"><label for="critere">Choisir le critère à explorer</label>
+<select id="critere" name="critere">{% for c in criteres %}<option value="{{ c.critere_code }}" {% if choix and c.critere_code==choix.critere_code %}selected{% endif %}>{{ c.famille }} · {{ c.critere }} ({{ c.etat }})</option>{% endfor %}</select>
+<button type="submit">Afficher</button></form></section>
+{% if choix %}
+<section><h2>{{ choix.critere }}</h2>
+{% if choix.etat != 'manquant' %}
+<figure style="margin:0"><div class="chaine">
+<div class="noeud"><small>Site</small><b>{{ lieu.libelle_saisi }}</b></div>
+<div class="lien">possède <span>→</span></div>
+<div class="noeud mesure"><small>Mesure retenue · {{ choix.etat }}</small>
+{% if choix.valeur is not none %}<b>{{ choix.valeur|nombre }} {{ choix.unite }}</b>{% endif %}
+{% if choix.valeur_texte %}{{ choix.valeur_texte }}{% endif %}
+{% if choix.millesime %}<small>Millésime {{ choix.millesime }}</small>{% endif %}</div>
+<div class="lien">provient de <span>→</span></div>
+<div class="noeud"><small>Source</small><b>{{ choix.source or 'Source à préciser' }}</b>
+{% if choix.preuve_url and choix.preuve_url.startswith(('http://','https://')) %}<a href="{{ choix.preuve_url }}">Consulter la preuve</a>{% endif %}</div></div>
+<figcaption class="branche">↓ La mesure renseigne le critère <b>{{ choix.critere }}</b>.</figcaption></figure>
+{% else %}<p class="boite">La fiche de {{ lieu.libelle_saisi }} ne contient pas encore de mesure pour ce critère.</p>{% endif %}
+<p class="classement"><b>Classement du critère</b><br>{{ choix.famille }} › {{ choix.sous_famille }} › {{ choix.sous_sous_famille }}</p>
+</section>{% endif %}
+<p><a href="{{ url_for('referentiel.graphe_jsonld',lieu_id=lieu.id) }}">Ouvrir le graphe complet du site au format JSON-LD</a></p>
+{% endblock %}

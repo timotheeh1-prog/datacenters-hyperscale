@@ -1,0 +1,34 @@
+[
+  {
+    "echelle": "Locale", "territoire": "Parcelle et commune d’implantation",
+    "texte": "Document d’urbanisme en vigueur", "source": "Géoportail de l’urbanisme",
+    "url": "https://www.geoportail-urbanisme.gouv.fr/",
+    "question": "Le règlement de la zone permet-il l’usage envisagé sur cette parcelle ?",
+    "action": "Localiser la parcelle, ouvrir le plan et le règlement écrit en vigueur, puis relever l’article applicable et ses conditions.",
+    "criteres": ["F3_urbanisme", "T10_regle_locale"]
+  },
+  {
+    "echelle": "Nationale", "territoire": "France",
+    "texte": "Nomenclature des installations classées (ICPE)", "source": "Service Public Entreprendre",
+    "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F33414",
+    "question": "Les équipements projetés relèvent-ils d’une rubrique de la nomenclature ?",
+    "action": "Inventorier notamment les groupes de secours et les stockages. Comparer leurs caractéristiques aux seuils de la rubrique pertinente pour déterminer les démarches.",
+    "criteres": []
+  },
+  {
+    "echelle": "Européenne", "territoire": "Union européenne",
+    "texte": "Règlement délégué (UE) 2024/1364, article premier", "source": "EUR-Lex",
+    "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32024R1364",
+    "question": "Le centre entre-t-il dans le champ de déclaration des indicateurs de durabilité ?",
+    "action": "Vérifier la demande de puissance informatique installée. Le texte vise les centres à partir de 500 kW. Pour les centres concernés, prévoir le recueil des données d’exploitation demandées.",
+    "criteres": []
+  },
+  {
+    "echelle": "Internationale", "territoire": "États parties concernés par un possible impact transfrontière",
+    "texte": "Convention d’Espoo, article 2 et appendice I", "source": "Commission économique des Nations unies pour l’Europe",
+    "url": "https://unece.org/environmental-policy/convention-environmental-impact-assessment-transboundary-context-espoo-3",
+    "question": "Le projet ou un ouvrage associé entre-t-il dans le champ de la convention et peut-il affecter un autre État ?",
+    "action": "Examiner la nature de l’activité et la possibilité d’un impact préjudiciable important au-delà de la frontière. Si ces conditions sont réunies, examiner avec l’autorité compétente la procédure transfrontière.",
+    "criteres": []
+  }
+]

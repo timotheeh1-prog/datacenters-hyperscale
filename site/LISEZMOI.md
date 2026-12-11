@@ -11,6 +11,10 @@ Le site ne rend aucun verdict : c'est l'humain qui juge.
 
 ## Lancer le site
 
+Depuis la fiche de toute commune, ouvrir **Graphe de connaissances**, choisir un critère et suivre le lien vers la preuve disponible. L’export **JSON-LD** contient les mesures retenues et les 29 critères classés. Le [schéma général](../schemas/connaissances.md) explique le modèle indépendamment de la commune.
+
+L’entrée **Réglementation** réunit quatre échelles pour étudier un projet en France. Chaque rubrique donne une question d’applicabilité, un point à vérifier et une référence officielle. Depuis une fiche, la rubrique locale permet de retrouver les critères d’urbanisme et de cadre local déjà enregistrés.
+
 Le plus simple : copier `cle_api.exemple.txt` en `cle_api.txt`, y coller sa propre clé API Anthropic (facultatif), puis double-cliquer sur `lancer.bat`. Ne partagez jamais `cle_api.txt` : le fichier `.gitignore` l'exclut du dépôt GitHub, chacun garde sa clé chez lui.
 
 Ou, depuis ce dossier (`ProjetDataCenter_BDD/site`), dans PowerShell :

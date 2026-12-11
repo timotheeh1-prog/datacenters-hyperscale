@@ -23,8 +23,10 @@ from flask import Flask, Response, abort, redirect, render_template, request, se
 import agent_ia
 import collecteurs
 import db
+from referentiel import referentiel
 
 app = Flask(__name__)
+app.register_blueprint(referentiel)
 db.initialiser()
 
 
